@@ -263,4 +263,33 @@ export class SchulteilnahmeEffects {
             ),
         { dispatch: false }
     );
+
+    readonly openDialogOnKlasseAendernRequested$ = createEffect(() =>
+        this.#actions.pipe(
+            ofType(SchulteilnahmeActions.klasseAendernRequested),
+            exhaustMap(({ klasse }) => {
+                const dialogRef = this.#dialog.open<KlasseDialogResult>(KlasseDialogComponent, {
+                    width: '800px',
+                    maxWidth: 'calc(100vw - 24px)',
+                    maxHeight: 'calc(100dvh - 24px)',
+                    data: {
+                        schulkuerzel: klasse.schulkuerzel,
+                        name: klasse.name,
+                        submitButtonLabel: 'ändern',
+                    } satisfies KlasseDialogData,
+                });
+
+                return dialogRef.closed.pipe(
+                    filter((result): result is KlasseDialogResult => result !== undefined),
+                    map(result =>
+                        SchulteilnahmeActions.klasseAendern({
+                            schulkuerzel: result.schulkuerzel,
+                            klasseId: klasse.uuid,
+                            klasseRequest: { name: result.name } satisfies KlasseRequest,
+                        })
+                    )
+                );
+            })
+        )
+    );
 }

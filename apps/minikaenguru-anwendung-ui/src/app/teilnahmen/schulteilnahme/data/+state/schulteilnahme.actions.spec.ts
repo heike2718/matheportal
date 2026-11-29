@@ -271,4 +271,63 @@ describe('SchulteilnahmeActions', () => {
             error: new Error('uiuiui'),
         });
     });
+
+    it('should create the klasseAendernRequested action', () => {
+        const action = SchulteilnahmeActions.klasseAendernRequested({ klasse });
+
+        expect(action).toEqual({
+            type: '[MKA Schulteilnahme] klasseAendernRequested',
+            klasse,
+        });
+    });
+
+    it('should create the klasseAendern action', () => {
+        const klasseRequest: KlasseRequest = {
+            name: 'Luchsklasse',
+        };
+
+        const action = SchulteilnahmeActions.klasseAendern({
+            schulkuerzel: 'S1234567',
+            klasseId: 'abcdef',
+            klasseRequest,
+        });
+
+        expect(action).toEqual({
+            type: '[MKA Schulteilnahme] klasseAendern',
+            schulkuerzel: 'S1234567',
+            klasseId: 'abcdef',
+            klasseRequest: {
+                name: 'Luchsklasse',
+            },
+        });
+    });
+
+    it('should create the klasseAendernRequested action', () => {
+        const action = SchulteilnahmeActions.klasseAendernRequested({ klasse });
+
+        expect(action).toEqual({
+            type: '[MKA Schulteilnahme] klasseAendernRequested',
+            klasse,
+        });
+    });
+
+    it('should create the klasseGeaendert action', () => {
+        const action = SchulteilnahmeActions.klasseGeaendert({ klasse });
+
+        expect(action).toEqual({
+            type: '[MKA Schulteilnahme] klasseGeaendert',
+            klasse,
+        });
+    });
+
+    it('should create the klasseAendernFailed action', () => {
+        const schulkuerzel = 'S1234567';
+        const action = SchulteilnahmeActions.klasseAendernFailed({ schulkuerzel, error: new Error('uiuiui') });
+
+        expect(action).toEqual({
+            type: '[MKA Schulteilnahme] klasseAendernFailed',
+            schulkuerzel: 'S1234567',
+            error: new Error('uiuiui'),
+        });
+    });
 });

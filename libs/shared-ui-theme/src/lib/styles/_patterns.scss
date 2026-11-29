@@ -69,6 +69,12 @@
         margin: 0;
     }
 
+    // Direkt auf den Header folgende Ergebniszahlen gehören optisch zum Titel.
+    // Den Flex-Gap dafür auf space-2 verkleinern.
+    &__header + &__result-count {
+        margin-block-start: tokens.$mp-space-2 - tokens.$mp-space-5;
+    }
+
     &__result-count,
     &__results {
         width: 100%;
@@ -98,6 +104,10 @@
 
     @media (width <= layout.$mp-breakpoint-compact) {
         gap: tokens.$mp-space-4;
+
+        &__header + &__result-count {
+            margin-block-start: tokens.$mp-space-2 - tokens.$mp-space-4;
+        }
     }
 }
 

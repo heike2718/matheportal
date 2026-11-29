@@ -144,6 +144,18 @@ export const schulteilnahmeFeature = createFeature({
                 klassen: [...state.klassen, klasse],
             };
         }),
+        on(SchulteilnahmeActions.klasseGeaendert, (state, { klasse }) => {
+            if (state.teilnahme === undefined || state.teilnahme.kuerzel !== klasse.schulkuerzel) {
+                return state;
+            }
+            const klassen: Klasse[] = state.klassen.map(kl => (kl.uuid !== klasse.uuid ? kl : klasse));
+            return {
+                ...state,
+                teilnahme: { ...state.teilnahme },
+                klassen,
+                ausgewaehlteKlasse: klasse,
+            };
+        }),
         on(schuleAusgewaehlt, () => initialSchulteilnahmeState),
         on(lehrpersonBerechtigungVerweigert, () => initialSchulteilnahmeState),
         on(userLoggedOut, () => initialSchulteilnahmeState)

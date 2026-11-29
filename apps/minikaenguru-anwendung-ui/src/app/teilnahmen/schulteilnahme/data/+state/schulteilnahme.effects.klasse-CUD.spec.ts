@@ -309,6 +309,7 @@ describe('SchulteilnahmeEffects: klasse anlegen, ändern, loschen', () => {
         });
 
         it.each([
+            { name: 'bad request', error: fehler.http400 },
             { name: 'forbidden', error: fehler.http403 },
             { status: 'not found', error: fehler.http404 },
             { status: 'server error', error: fehler.http500 },
@@ -327,6 +328,128 @@ describe('SchulteilnahmeEffects: klasse anlegen, ändern, loschen', () => {
             expect(messagePublisherMock.publishError).toHaveBeenCalledOnce();
             expect(messagePublisherMock.publishError).toHaveBeenCalledWith(errorContext.message);
             expect(messagePublisherMock.publishWarning).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('openDialogOnKlasseAendernRequested$', () => {
+        const result: KlasseDialogResult = {
+            schulkuerzel,
+            name: 'Fuchsklasse',
+        };
+
+        it('should map to klasseAendern when dialog closed with result', async () => {
+            const { action$, effects, dialogMock, closed$ } = context;
+
+            const promise = firstValueFrom(effects.openDialogOnKlasseAendernRequested$);
+
+            action$.next(SchulteilnahmeActions.klasseAendernRequested({ klasse: klassen[0] }));
+            closed$.next(result);
+
+            const emitted = await promise;
+
+            expect(emitted).toEqual(
+                SchulteilnahmeActions.klasseAendern({ schulkuerzel, klasseId: 'abcdef', klasseRequest })
+            );
+            expect(dialogMock.open).toHaveBeenCalledOnce();
+            expect(dialogMock.open).toHaveBeenCalledWith(
+                KlasseDialogComponent,
+                expect.objectContaining({
+                    data: {
+                        schulkuerzel: 'S1234567',
+                        name: 'Fuchsklasse',
+                        submitButtonLabel: 'ändern',
+                    } satisfies KlasseDialogData,
+                })
+            );
+        });
+
+        it('should ignore the second action while the first action is not finished (exhaustMap)', async () => {
+            const { action$, effects, dialogMock, closed$ } = context;
+
+            const emittedActions: Action[] = [];
+            const subscription = effects.openDialogOnKlasseAendernRequested$.subscribe(action => {
+                emittedActions.push(action);
+            });
+
+            try {
+                action$.next(SchulteilnahmeActions.klasseAendernRequested({ klasse: klassen[0] }));
+
+                expect(emittedActions).toEqual([]);
+                expect(dialogMock.open).toHaveBeenCalledTimes(1);
+
+                action$.next(SchulteilnahmeActions.klasseAendernRequested({ klasse: klassenAndereSchule[0] }));
+
+                closed$.next(result);
+                closed$.complete();
+
+                expect(dialogMock.open).toHaveBeenCalledTimes(1);
+                expect(dialogMock.open).toHaveBeenCalledWith(
+                    KlasseDialogComponent,
+                    expect.objectContaining({
+                        data: {
+                            schulkuerzel: 'S1234567',
+                            name: 'Fuchsklasse',
+                            submitButtonLabel: 'ändern',
+                        } satisfies KlasseDialogData,
+                    })
+                );
+
+                expect(emittedActions).toEqual([
+                    SchulteilnahmeActions.klasseAendern({ schulkuerzel, klasseId: 'abcdef', klasseRequest }),
+                ]);
+
+                const secondClosed$ = new Subject<KlasseDialogResult | undefined>();
+                dialogMock.open.mockReturnValueOnce({ closed: secondClosed$ });
+
+                action$.next(SchulteilnahmeActions.klasseAendernRequested({ klasse: klassenAndereSchule[0] }));
+
+                secondClosed$.next({ ...result, schulkuerzel: '7654321S' });
+                secondClosed$.complete();
+
+                expect(dialogMock.open).toHaveBeenCalledTimes(2);
+                expect(dialogMock.open).toHaveBeenLastCalledWith(
+                    KlasseDialogComponent,
+                    expect.objectContaining({
+                        data: {
+                            schulkuerzel: '7654321S',
+                            name: 'Kastanienklasse',
+                            submitButtonLabel: 'ändern',
+                        } satisfies KlasseDialogData,
+                    })
+                );
+
+                expect(emittedActions).toEqual([
+                    SchulteilnahmeActions.klasseAendern({ schulkuerzel, klasseId: 'abcdef', klasseRequest }),
+                    SchulteilnahmeActions.klasseAendern({
+                        schulkuerzel: '7654321S',
+                        klasseId: '987654',
+                        klasseRequest,
+                    }),
+                ]);
+            } finally {
+                subscription.unsubscribe();
+            }
+        });
+
+        it('should open a dialog but dispatch no action when the dialog is cancelled', async () => {
+            const { action$, effects, dialogMock, closed$ } = context;
+
+            const emittedActions: Action[] = [];
+            const subscription = effects.openDialogOnKlasseAendernRequested$.subscribe(action => {
+                emittedActions.push(action);
+            });
+
+            try {
+                action$.next(SchulteilnahmeActions.klasseAendernRequested({ klasse: klassen[0] }));
+
+                closed$.next(undefined);
+                closed$.complete();
+
+                expect(dialogMock.open).toHaveBeenCalledTimes(1);
+                expect(emittedActions).toEqual([]);
+            } finally {
+                subscription.unsubscribe();
+            }
         });
     });
 });

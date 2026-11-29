@@ -51,10 +51,16 @@ export function createSchulteilnahmeTestdaten() {
         uuid: 'eeeeee',
     };
 
-    const neueKlasseAndereSchule: Klasse = {
+    const klasseAndereSchule: Klasse = {
         name: 'Lindenklasse',
         schulkuerzel: '7654321S',
         uuid: 'ffffff',
+    };
+
+    const geaenderteKlasse: Klasse = {
+        name: 'Eichhörnchenklasse',
+        schulkuerzel: 'S1234567',
+        uuid: '123456',
     };
 
     const fehler = {
@@ -104,7 +110,8 @@ export function createSchulteilnahmeTestdaten() {
         klassen,
         klassenAndereSchule,
         neueKlasse,
-        neueKlasseAndereSchule,
+        geaenderteKlasse,
+        klasseAndereSchule,
         fehler,
     };
 }
