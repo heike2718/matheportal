@@ -1,8 +1,6 @@
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import { DURCHFUEHRUNGSART } from '../../../core/wettbewerbsdurchfuehrende/model/wettbewerbsdurchfuehrende.model';
-import { Teilnahme } from '../../model/teilnahme.model';
 import { PrivatteilnahmeFacade } from './privatteilnahme.facade';
 import {
     selectAktuelleTeilnahmeLoaded,
@@ -11,15 +9,13 @@ import {
     selectTeilnahmeLoadState,
 } from '../data/+state/privatteilnahme.selectors';
 import { PrivatteilnahmeActions } from '../data/+state/privatteilnahme.actions';
+import { Privatteilnahme } from '../model/privatteilnahme.model';
 
 describe('PrivatteilnahmeFacade', () => {
-    const teilnahme: Teilnahme = {
+    const teilnahme: Privatteilnahme = {
         angemeldetAm: '27.02.2027',
         anzahlKinder: 56,
-        anzahlKlassen: 0,
         anzahlLoesungszettel: 14,
-        auswertungsart: 'ONLINE',
-        durchfuehrungsart: DURCHFUEHRUNGSART.privat,
         jahr: 2027,
         kuerzel: 'P123456789',
     };

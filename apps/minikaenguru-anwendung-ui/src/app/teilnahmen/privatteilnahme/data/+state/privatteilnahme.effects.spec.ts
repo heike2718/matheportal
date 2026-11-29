@@ -5,26 +5,21 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MESSAGE_PUBLISHER } from '@matheportal/error-handling-api';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { selectTeilnahme, selectTeilnahmeLoadState } from './privatteilnahme.selectors';
-import { Auswertungsart, AUSWERUNGSART, Person, Teilnahme } from '../../../model/teilnahme.model';
-import { ANMELDESTATUS } from '../../../../core/model/wettbewerbskontext.model';
+import { selectTeilnahmeLoadState } from './privatteilnahme.selectors';
 import { PrivatteilnahmeEffects } from './privatteilnahme.effects';
-import { DURCHFUEHRUNGSART } from '../../../../core/wettbewerbsdurchfuehrende/model/wettbewerbsdurchfuehrende.model';
 import { PrivatteilnahmeActions } from './privatteilnahme.actions';
 import { PrivatteilnahmeHttpService } from '../privatteilnahme-http.service';
+import { Privatteilnahme } from '../../model/privatteilnahme.model';
 
 describe('PrivatteilnahmeEffects', () => {
     let action$: Subject<Action>;
     let effects: PrivatteilnahmeEffects;
     let store: MockStore;
 
-    const teilnahme: Teilnahme = {
+    const teilnahme: Privatteilnahme = {
         angemeldetAm: '27.02.2027',
         anzahlKinder: 56,
-        anzahlKlassen: 2,
         anzahlLoesungszettel: 14,
-        auswertungsart: 'ONLINE',
-        durchfuehrungsart: DURCHFUEHRUNGSART.privat,
         jahr: 2027,
         kuerzel: 'P123456789',
     };
@@ -155,15 +150,14 @@ describe('PrivatteilnahmeEffects', () => {
         it('should switch to the latest action and cancel previos pending request (switchMap)', async () => {
             const firstResult = teilnahme;
 
-            const secondResult: Teilnahme = {
+            const secondResult: Privatteilnahme = {
                 ...teilnahme,
-                anzahlKlassen: 3,
                 anzahlKinder: 74,
                 anzahlLoesungszettel: 38,
             };
 
-            const httpFirst$ = new Subject<Teilnahme>();
-            const httpSecond$ = new Subject<Teilnahme>();
+            const httpFirst$ = new Subject<Privatteilnahme>();
+            const httpSecond$ = new Subject<Privatteilnahme>();
 
             const firstRequestFinalized = vi.fn();
 
@@ -201,8 +195,8 @@ describe('PrivatteilnahmeEffects', () => {
         });
 
         it('should keep the effects stream alive after an error occured', async () => {
-            const httpFirst$ = new Subject<Teilnahme>();
-            const httpSecond$ = new Subject<Teilnahme>();
+            const httpFirst$ = new Subject<Privatteilnahme>();
+            const httpSecond$ = new Subject<Privatteilnahme>();
 
             httpServiceMock.loadAktuellePrivatteilnahme
                 .mockReturnValueOnce(httpFirst$)
@@ -299,7 +293,7 @@ describe('PrivatteilnahmeEffects', () => {
         });
 
         it('should ignore the second action while the first request is active (exhaustMap)', async () => {
-            const httpFirst$ = new Subject<Teilnahme>();
+            const httpFirst$ = new Subject<Privatteilnahme>();
 
             const firstRequestFinalized = vi.fn();
             const secondRequestFinalized = vi.fn();
@@ -335,8 +329,8 @@ describe('PrivatteilnahmeEffects', () => {
         });
 
         it('should maps to teilnahmeAnmeldenFailed and keep the effects stream alive after an error occured', async () => {
-            const httpFirst$ = new Subject<Teilnahme>();
-            const httpSecond$ = new Subject<Teilnahme>();
+            const httpFirst$ = new Subject<Privatteilnahme>();
+            const httpSecond$ = new Subject<Privatteilnahme>();
 
             httpServiceMock.privatAnmelden.mockReturnValueOnce(httpFirst$).mockReturnValueOnce(httpSecond$);
 
@@ -371,8 +365,8 @@ describe('PrivatteilnahmeEffects', () => {
         });
 
         it('should maps to teilnahmeAnmeldenFailed and keep the effects stream alive after an error occured', async () => {
-            const httpFirst$ = new Subject<Teilnahme>();
-            const httpSecond$ = new Subject<Teilnahme>();
+            const httpFirst$ = new Subject<Privatteilnahme>();
+            const httpSecond$ = new Subject<Privatteilnahme>();
 
             httpServiceMock.privatAnmelden.mockReturnValueOnce(httpFirst$).mockReturnValueOnce(httpSecond$);
 
@@ -407,8 +401,8 @@ describe('PrivatteilnahmeEffects', () => {
         });
 
         it('should keep the effects stream alive after an error occured', async () => {
-            const httpFirst$ = new Subject<Teilnahme>();
-            const httpSecond$ = new Subject<Teilnahme>();
+            const httpFirst$ = new Subject<Privatteilnahme>();
+            const httpSecond$ = new Subject<Privatteilnahme>();
 
             httpServiceMock.privatAnmelden.mockReturnValueOnce(httpFirst$).mockReturnValueOnce(httpSecond$);
 

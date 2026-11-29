@@ -5,9 +5,8 @@ import { initialPrivatpersonState, privatpersonFeature, PrivatpersonState } from
 import { userLoggedOut } from '@matheportal/auth-api';
 import { PrivatpersonActions } from './privatperson.actions';
 import { ANMELDESTATUS } from '../../../core/model/wettbewerbskontext.model';
-import { Teilnahme } from '../../../teilnahmen/model/teilnahme.model';
-import { DURCHFUEHRUNGSART } from '../../../core/wettbewerbsdurchfuehrende/model/wettbewerbsdurchfuehrende.model';
 import { privatteilnahmeAngemeldet } from '../../../teilnahmen/privatteilnahme/api/privatteilnahme-store.events';
+import { Privatteilnahme } from '../../../teilnahmen/privatteilnahme/model/privatteilnahme.model';
 
 describe('privatpersonReducer', () => {
     const wettbewerbskontext: PrivatpersonWettbewerbskontext = {
@@ -166,13 +165,10 @@ describe('privatpersonReducer', () => {
     });
 
     describe('teilnahmeAngemeldet', () => {
-        const teilnahme: Teilnahme = {
+        const teilnahme: Privatteilnahme = {
             angemeldetAm: '27.02.2026',
             anzahlKinder: 56,
-            anzahlKlassen: 0,
             anzahlLoesungszettel: 14,
-            auswertungsart: 'ONLINE',
-            durchfuehrungsart: DURCHFUEHRUNGSART.privat,
             jahr: 2026,
             kuerzel: 'P123456789',
         };

@@ -1,8 +1,6 @@
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import { DURCHFUEHRUNGSART } from '../../../core/wettbewerbsdurchfuehrende/model/wettbewerbsdurchfuehrende.model';
-import { Teilnahme } from '../../model/teilnahme.model';
 import { SchulteilnahmeFacade } from './schulteilnahme.facade';
 import {
     selectAktuelleTeilnahmeLoaded,
@@ -11,17 +9,30 @@ import {
     selectTeilnahmeLoadState,
 } from '../data/+state/schulteilnahme.selectors';
 import { SchulteilnahmeActions } from '../data/+state/schulteilnahme.actions';
+import { Schulteilnahme } from '../model/schulteilnahme.model';
 
 describe('TeilnahmeFacade', () => {
-    const teilnahme: Teilnahme = {
+    const teilnahme: Schulteilnahme = {
         angemeldetAm: '27.02.2027',
         anzahlKinder: 56,
         anzahlKlassen: 2,
         anzahlLoesungszettel: 14,
         auswertungsart: 'ONLINE',
-        durchfuehrungsart: DURCHFUEHRUNGSART.schule,
         jahr: 2027,
-        kuerzel: 'S1234567',
+        schule: {
+            kuerzel: 'S1234567',
+            name: 'Baumschule',
+            ort: {
+                land: {
+                    kuerzel: 'DE-BB',
+                    name: 'Brandenburg',
+                    anzahlOrte: 456,
+                },
+                kuerzel: 'O1234567',
+                name: 'Waldeck',
+                anzahlSchulen: 13,
+            },
+        },
     };
 
     let facade: SchulteilnahmeFacade;

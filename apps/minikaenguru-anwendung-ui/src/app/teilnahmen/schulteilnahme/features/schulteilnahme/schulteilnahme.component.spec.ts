@@ -5,12 +5,12 @@ import { NavigationEnd, provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { MockComponent, ngMocks } from 'ng-mocks';
 import { filter, firstValueFrom, take } from 'rxjs';
-import { TeilnahmeInfoComponent } from '../../../components/teilnahme-info/teilnahme-info.component';
-import { AUSWERUNGSART, Teilnahme } from '../../../model/teilnahme.model';
+import { AUSWERUNGSART } from '../../../model/teilnahme.model';
 import { SchulteilnahmeFacade } from '../../api/schulteilnahme.facade';
-import { Klasse } from '../../model/klasse.model';
+import { Klasse, Schulteilnahme } from '../../model/schulteilnahme.model';
 import { KlassenListComponent } from '../klassen-list/klassen-list.component';
 import { SchulteilnahmeComponent } from './schulteilnahme.component';
+import { SchulteilnahmeInfoComponent } from '../schulteilnahme-info/schulteilnahme-info.component';
 
 @Component({
     selector: 'mka-schule-dashboard-test',
@@ -19,15 +19,27 @@ import { SchulteilnahmeComponent } from './schulteilnahme.component';
 class SchuleDashboardTestComponent {}
 
 describe('SchulteilnahmeComponent', () => {
-    const teilnahme: Teilnahme = {
+    const teilnahme: Schulteilnahme = {
         angemeldetAm: '02.04.2026',
         anzahlKinder: 3,
         anzahlKlassen: 1,
         anzahlLoesungszettel: 2,
         auswertungsart: 'ONLINE',
-        durchfuehrungsart: 'SCHULE',
         jahr: 2026,
-        kuerzel: 'S1234567',
+        schule: {
+            kuerzel: 'S1234567',
+            name: 'Baumschule',
+            ort: {
+                land: {
+                    kuerzel: 'DE-BB',
+                    name: 'Brandenburg',
+                    anzahlOrte: 456,
+                },
+                kuerzel: 'O1234567',
+                name: 'Waldeck',
+                anzahlSchulen: 13,
+            },
+        },
     };
 
     const klassen: Klasse[] = [
@@ -45,11 +57,11 @@ describe('SchulteilnahmeComponent', () => {
     let router: Router;
     let component: SchulteilnahmeComponent;
 
-    let aktuelleTeilnahmeSignal: WritableSignal<Teilnahme | undefined>;
+    let aktuelleTeilnahmeSignal: WritableSignal<Schulteilnahme | undefined>;
     let klassenSignal: WritableSignal<Klasse[]>;
 
     let schulteilnahmeFacadeMock: {
-        aktuelleTeilnahme: Signal<Teilnahme | undefined>;
+        aktuelleTeilnahme: Signal<Schulteilnahme | undefined>;
         klassen: Signal<Klasse[]>;
         klasseAusgewaehlt: ReturnType<typeof vi.fn>;
         klasseAnlegenRequested: ReturnType<typeof vi.fn>;
@@ -141,10 +153,10 @@ describe('SchulteilnahmeComponent', () => {
         })
             .overrideComponent(SchulteilnahmeComponent, {
                 remove: {
-                    imports: [TeilnahmeInfoComponent, KlassenListComponent],
+                    imports: [SchulteilnahmeInfoComponent, KlassenListComponent],
                 },
                 add: {
-                    imports: [MockComponent(TeilnahmeInfoComponent), MockComponent(KlassenListComponent)],
+                    imports: [MockComponent(SchulteilnahmeInfoComponent), MockComponent(KlassenListComponent)],
                 },
             })
             .compileComponents();
@@ -183,15 +195,15 @@ describe('SchulteilnahmeComponent', () => {
         expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(SchuleDashboardTestComponent);
     });
 
-    it('should pass the aktuelleTeilnahme to the TeilnahmeInfoComponent', () => {
-        const teilnahmeInfoDe = getRouteDebugElement().query(By.directive(TeilnahmeInfoComponent));
+    it('should pass the aktuelleTeilnahme to the SchulteilnahmeInfoComponent', () => {
+        const teilnahmeInfoDe = getRouteDebugElement().query(By.directive(SchulteilnahmeInfoComponent));
 
         expect(teilnahmeInfoDe).toBeTruthy();
         expect(ngMocks.input(teilnahmeInfoDe, 'teilnahme')).toEqual(teilnahme);
     });
 
-    it('should update the TeilnahmeInfoComponent when aktuelleTeilnahme changes', () => {
-        const updatedTeilnahme: Teilnahme = {
+    it('should update the SchulteilnahmeInfoComponent when aktuelleTeilnahme changes', () => {
+        const updatedTeilnahme: Schulteilnahme = {
             ...teilnahme,
             anzahlKinder: 5,
         };
@@ -199,7 +211,7 @@ describe('SchulteilnahmeComponent', () => {
         aktuelleTeilnahmeSignal.set(updatedTeilnahme);
         harness.detectChanges();
 
-        const teilnahmeInfoDe = getRouteDebugElement().query(By.directive(TeilnahmeInfoComponent));
+        const teilnahmeInfoDe = getRouteDebugElement().query(By.directive(SchulteilnahmeInfoComponent));
 
         expect(teilnahmeInfoDe).toBeTruthy();
         expect(ngMocks.input(teilnahmeInfoDe, 'teilnahme')).toEqual(updatedTeilnahme);
@@ -232,8 +244,8 @@ describe('SchulteilnahmeComponent', () => {
         expect(ngMocks.input(getKlassenList(), 'klassen')).toEqual([]);
     });
 
-    it('should show the TeilnahmeInfoComponent but no KlassenListComponent when Auswertungsart is offline', () => {
-        const offlineTeilnahme: Teilnahme = {
+    it('should show the SchulteilnahmeInfoComponent but no KlassenListComponent when Auswertungsart is offline', () => {
+        const offlineTeilnahme: Schulteilnahme = {
             ...teilnahme,
             auswertungsart: AUSWERUNGSART.offline,
         };
@@ -242,7 +254,7 @@ describe('SchulteilnahmeComponent', () => {
         harness.detectChanges();
 
         const routeDebugElement = getRouteDebugElement();
-        const teilnahmeInfoDe = routeDebugElement.query(By.directive(TeilnahmeInfoComponent));
+        const teilnahmeInfoDe = routeDebugElement.query(By.directive(SchulteilnahmeInfoComponent));
 
         expect(teilnahmeInfoDe).toBeTruthy();
         expect(ngMocks.input(teilnahmeInfoDe, 'teilnahme')).toEqual(offlineTeilnahme);
@@ -270,7 +282,7 @@ describe('SchulteilnahmeComponent', () => {
 
         const routeDebugElement = getRouteDebugElement();
 
-        expect(routeDebugElement.query(By.directive(TeilnahmeInfoComponent))).toBeNull();
+        expect(routeDebugElement.query(By.directive(SchulteilnahmeInfoComponent))).toBeNull();
         expect(routeDebugElement.query(By.directive(KlassenListComponent))).toBeNull();
         expect(getZurSchuleLink().getAttribute('href')).toBe(dashboardUrl);
     });
@@ -282,7 +294,7 @@ describe('SchulteilnahmeComponent', () => {
         aktuelleTeilnahmeSignal.set(teilnahme);
         harness.detectChanges();
 
-        const teilnahmeInfoDe = getRouteDebugElement().query(By.directive(TeilnahmeInfoComponent));
+        const teilnahmeInfoDe = getRouteDebugElement().query(By.directive(SchulteilnahmeInfoComponent));
 
         expect(teilnahmeInfoDe).toBeTruthy();
         expect(ngMocks.input(teilnahmeInfoDe, 'teilnahme')).toEqual(teilnahme);

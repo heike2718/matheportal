@@ -79,11 +79,14 @@ export const schulenFeature = createFeature({
         }),
         on(schulteilnahmeAngemeldet, (state, { teilnahme }) => {
             if (state.wettbewerbskontext) {
-                if (state.wettbewerbskontext && state.wettbewerbskontext.schule.kuerzel !== teilnahme.kuerzel) {
+                if (state.wettbewerbskontext && state.wettbewerbskontext.schule.kuerzel !== teilnahme.schule.kuerzel) {
                     return state;
                 }
 
-                const newTeilnahmeRef: TeilnahmeReferenz = { jahr: teilnahme.jahr, teilnahmenummer: teilnahme.kuerzel };
+                const newTeilnahmeRef: TeilnahmeReferenz = {
+                    jahr: teilnahme.jahr,
+                    teilnahmenummer: teilnahme.schule.kuerzel,
+                };
 
                 const isDuplicate = state.wettbewerbskontext.teilnahmerefs.some(
                     item =>

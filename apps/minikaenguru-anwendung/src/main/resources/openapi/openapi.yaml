@@ -313,7 +313,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/Teilnahme'
+                                $ref: '#/components/schemas/Privatteilnahme'
                 '401':
                     description: keine Session oder Session abgelaufen
                     content:
@@ -348,7 +348,7 @@ paths:
                             schema:
                                 type: object
                                 items:
-                                    $ref: '#/components/schemas/Teilnahme'
+                                    $ref: '#/components/schemas/Privatteilnahme'
                 '401':
                     description: keine Session oder Session abgelaufen
                     content:
@@ -522,7 +522,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/Teilnahme'
+                                $ref: '#/components/schemas/Schulteilnahme'
                 '400':
                     description: Request ist ungültig
                     content:
@@ -576,7 +576,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/Teilnahme'
+                                $ref: '#/components/schemas/Schulteilnahme'
                 '400':
                     description: Request ist ungültig
                     content:
@@ -1132,6 +1132,31 @@ components:
                         $ref: '#/components/schemas/TeilnahmeReferenz'
                 anmeldestatus:
                     $ref: '#/components/schemas/Anmeldestatus'
+        Privatteilnahme:
+            type: object
+            required:
+                - jahr
+                - kuerzel
+                - angemeldetAm
+                - anzahlKinder
+                - anzahlLoesungszettel
+            properties:
+                jahr:
+                    type: integer
+                kuerzel:
+                    type: string
+                    pattern: '^[A-Z0-9]*$'
+                    maxLength: 10
+                    description: 'das privatkuerzel des Wettbewerbsdurchfuehrenden'
+                angemeldetAm:
+                    type: string
+                    description: 'Datum und Uhrzeit der Anmeldung'
+                anzahlKinder:
+                    type: integer
+                    description: 'Anzahl der bereits eingetragenen Kinder (nur für Auswertungsart ONLINE relevant)'
+                anzahlLoesungszettel:
+                    type: integer
+                    description: 'Anzahl der bereits erfassten Lösungszettel (nur für Auswertungsart ONLINE relevant)'
         QuelleLoesungszettel:
             type: string
             enum:
@@ -1245,28 +1270,22 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/Person'
-        Teilnahme:
+        Schulteilnahme:
             type: object
             required:
                 - jahr
-                - kuerzel
-                - durchfuehrungsart
+                - schule
                 - auswertungsart
                 - angemeldetAm
-                - anzahlKinder
                 - anzahlKlassen
+                - anzahlKinder
                 - anzahlLoesungszettel
             properties:
                 jahr:
                     type: integer
-                kuerzel:
-                    type: string
-                    pattern: '^[A-Z0-9]*$'
-                    maxLength: 10
-                    description: 'das Kürzel einer Schule oder eines privat Durchführenden'
-                durchfuehrungsart:
+                schule:
                     type: object
-                    $ref: '#/components/schemas/Wettbewerbsdurchfuehrungsart'
+                    $ref: '#/components/schemas/Schule'
                 auswertungsart:
                     type: object
                     $ref: '#/components/schemas/Auswertungsart'

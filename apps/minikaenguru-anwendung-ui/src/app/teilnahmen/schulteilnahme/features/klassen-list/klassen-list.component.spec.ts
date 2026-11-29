@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MockComponent, ngMocks } from 'ng-mocks';
-import { Klasse } from '../../model/klasse.model';
+import { Klasse } from '../../model/schulteilnahme.model';
 import { KlasseCardComponent } from '../klasse-card/klasse-card.component';
 import { KlassenListComponent } from './klassen-list.component';
 

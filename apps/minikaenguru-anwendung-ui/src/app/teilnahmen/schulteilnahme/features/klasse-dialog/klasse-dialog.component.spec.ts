@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { KlasseDialogComponent } from './klasse-dialog.component';
-import { KlasseDialogData } from '../../model/klasse.model';
+import { KlasseDialogData } from '../../model/schulteilnahme.model';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { By } from '@angular/platform-browser';
 

@@ -9,7 +9,7 @@ import { SchulteilnahmeEffects } from './schulteilnahme.effects';
 import { SchulteilnahmeHttpService } from '../schulteilnahme-http.service';
 import { DefaultUrlSerializer, Navigation, Router } from '@angular/router';
 import { Dialog } from '@angular/cdk/dialog';
-import { KlasseDialogResult } from '../../model/klasse.model';
+import { KlasseDialogResult } from '../../model/schulteilnahme.model';
 
 export function setupSchulteilnahmeEffectsTest() {
     vi.resetAllMocks();

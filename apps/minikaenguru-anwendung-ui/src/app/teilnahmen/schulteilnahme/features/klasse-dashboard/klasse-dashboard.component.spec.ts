@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { KlasseDashboardComponent } from './klasse-dashboard.component';
 import { signal, Signal, WritableSignal } from '@angular/core';
-import { Klasse } from '../../model/klasse.model';
+import { Klasse } from '../../model/schulteilnahme.model';
 import { SchulteilnahmeFacade } from '../../api/schulteilnahme.facade';
 
 describe('KlasseDashboardComponent', () => {

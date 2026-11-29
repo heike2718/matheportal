@@ -1,11 +1,10 @@
 import { Action } from '@ngrx/store';
 import { finalize, firstValueFrom, of, Subject, throwError } from 'rxjs';
-import { Person, Teilnahme } from '../../../model/teilnahme.model';
-import { DURCHFUEHRUNGSART } from '../../../../core/wettbewerbsdurchfuehrende/model/wettbewerbsdurchfuehrende.model';
 import { SchulteilnahmeActions } from './schulteilnahme.actions';
 import { selectAnmeldendePersonLoadState } from './schulteilnahme.selectors';
 import { setupSchulteilnahmeEffectsTest } from './schulteilnahme.effects.testsetup';
 import { createSchulteilnahmeEffectsTestdaten } from './schulteilnahme.effects.testdaten';
+import { Person } from '../../model/schulteilnahme.model';
 
 describe('SchulteilnahmeEffects: anmeldende Person', () => {
     let context: ReturnType<typeof setupSchulteilnahmeEffectsTest>;
@@ -37,26 +36,6 @@ describe('SchulteilnahmeEffects: anmeldende Person', () => {
             }
         });
 
-        it('should not map to any action when teilnahmeAngemeldet and durchfuehrungsart privat', async () => {
-            const { action$, effects } = context;
-            const emittedActions: Action[] = [];
-            const subscription = effects.ensureAnmeldendePersonGeladenOnTeilnahmeAngemeldetOrGeladen$.subscribe(
-                action => {
-                    emittedActions.push(action);
-                }
-            );
-
-            const privatteilnahme: Teilnahme = { ...teilnahme, durchfuehrungsart: DURCHFUEHRUNGSART.privat };
-
-            try {
-                action$.next(SchulteilnahmeActions.teilnahmeAngemeldet({ teilnahme: privatteilnahme }));
-
-                expect(emittedActions).toEqual([]);
-            } finally {
-                subscription.unsubscribe();
-            }
-        });
-
         it('should map to ensureAnmeldendePersonGeladen when teilnahmeGeladen and durchfuehrungsart schule', async () => {
             const { action$, effects } = context;
             const emittedActions: Action[] = [];
@@ -72,26 +51,6 @@ describe('SchulteilnahmeEffects: anmeldende Person', () => {
                 expect(emittedActions).toEqual([
                     SchulteilnahmeActions.ensureAnmeldendePersonGeladen({ schulkuerzel: 'S1234567' }),
                 ]);
-            } finally {
-                subscription.unsubscribe();
-            }
-        });
-
-        it('should not map to any action when teilnahmeGeladen and durchfuehrungsart privat', async () => {
-            const { action$, effects } = context;
-            const emittedActions: Action[] = [];
-            const subscription = effects.ensureAnmeldendePersonGeladenOnTeilnahmeAngemeldetOrGeladen$.subscribe(
-                action => {
-                    emittedActions.push(action);
-                }
-            );
-
-            const privatteilnahme: Teilnahme = { ...teilnahme, durchfuehrungsart: DURCHFUEHRUNGSART.privat };
-
-            try {
-                action$.next(SchulteilnahmeActions.teilnahmeGeladen({ teilnahme: privatteilnahme }));
-
-                expect(emittedActions).toEqual([]);
             } finally {
                 subscription.unsubscribe();
             }

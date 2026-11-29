@@ -1,5 +1,6 @@
-import { AUSWERUNGSART, Person, Teilnahme } from '../../../model/teilnahme.model';
-import { Klasse, KlasseRequest } from '../../model/klasse.model';
+import { Schule } from '../../../../core/model/schulkatalog.model';
+import { AUSWERUNGSART } from '../../../model/teilnahme.model';
+import { Klasse, KlasseRequest, Schulteilnahme, Person } from '../../model/schulteilnahme.model';
 import { SchulteilnahmeActions } from './schulteilnahme.actions';
 
 describe('SchulteilnahmeActions', () => {
@@ -7,6 +8,21 @@ describe('SchulteilnahmeActions', () => {
         name: 'Tuxklasse',
         schulkuerzel: 'S1234567',
         uuid: 'abcdef',
+    };
+
+    const schule: Schule = {
+        kuerzel: 'S1234567',
+        name: 'Albert-Einstein-Schule',
+        ort: {
+            kuerzel: 'O-1',
+            name: 'Ulm',
+            anzahlSchulen: 45,
+            land: {
+                kuerzel: 'DE-BW',
+                name: 'Baden-Württemberg',
+                anzahlOrte: 1345,
+            },
+        },
     };
 
     it('should create the ensureSchulteilnahmeGeladen action', () => {
@@ -28,15 +44,14 @@ describe('SchulteilnahmeActions', () => {
     });
 
     it('should create the teilnahmeGeladen action', () => {
-        const teilnahme: Teilnahme = {
+        const teilnahme: Schulteilnahme = {
             angemeldetAm: '02.04.2026',
             anzahlKinder: 3,
             anzahlKlassen: 0,
             anzahlLoesungszettel: 2,
             auswertungsart: 'ONLINE',
-            durchfuehrungsart: 'PRIVAT',
             jahr: 2026,
-            kuerzel: 'S1234567',
+            schule,
         };
 
         const action = SchulteilnahmeActions.teilnahmeGeladen({ teilnahme });
@@ -71,15 +86,14 @@ describe('SchulteilnahmeActions', () => {
     });
 
     it('should create the teilnahmeAngemeldet action', () => {
-        const teilnahme: Teilnahme = {
+        const teilnahme: Schulteilnahme = {
             angemeldetAm: '02.04.2026',
             anzahlKinder: 3,
             anzahlKlassen: 0,
             anzahlLoesungszettel: 2,
             auswertungsart: 'ONLINE',
-            durchfuehrungsart: 'SCHULE',
             jahr: 2026,
-            kuerzel: 'S1234567',
+            schule,
         };
 
         const action = SchulteilnahmeActions.teilnahmeAngemeldet({ teilnahme });

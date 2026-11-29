@@ -1,12 +1,13 @@
 import { Action } from '@ngrx/store';
 import { finalize, firstValueFrom, of, Subject, throwError } from 'rxjs';
-import { Auswertungsart, AUSWERUNGSART, Teilnahme } from '../../../model/teilnahme.model';
+import { Auswertungsart, AUSWERUNGSART } from '../../../model/teilnahme.model';
 import { selectSchuleWettbewerbskontext } from '../../../../schule/api/public-schule.selectors';
 import { SchuleWettbewerbskontext } from '../../../../schule/model/schule.model';
 import { ANMELDESTATUS } from '../../../../core/model/wettbewerbskontext.model';
 import { SchulteilnahmeActions } from './schulteilnahme.actions';
 import { setupSchulteilnahmeEffectsTest } from './schulteilnahme.effects.testsetup';
 import { createSchulteilnahmeEffectsTestdaten } from './schulteilnahme.effects.testdaten';
+import { Schulteilnahme } from '../../model/schulteilnahme.model';
 
 describe('SchulteilnahmeEffects: Anmeldung', () => {
     let context: ReturnType<typeof setupSchulteilnahmeEffectsTest>;
@@ -90,7 +91,7 @@ describe('SchulteilnahmeEffects: Anmeldung', () => {
         it('should not map to teilnahmeAngemeldet when the school context changes before the response arrives', async () => {
             const { action$, effects, store, httpServiceMock } = context;
 
-            const httpFirst$ = new Subject<Teilnahme>();
+            const httpFirst$ = new Subject<Schulteilnahme>();
 
             httpServiceMock.schuleAnmelden.mockReturnValue(httpFirst$);
 
@@ -126,8 +127,8 @@ describe('SchulteilnahmeEffects: Anmeldung', () => {
         it('should ignore actions during an active request and accept a new action after completion (exhaustMap)', () => {
             const { action$, effects, httpServiceMock } = context;
 
-            const httpFirst$ = new Subject<Teilnahme>();
-            const httpSecond$ = new Subject<Teilnahme>();
+            const httpFirst$ = new Subject<Schulteilnahme>();
+            const httpSecond$ = new Subject<Schulteilnahme>();
 
             const firstRequestFinalized = vi.fn();
             const secondRequestFinalized = vi.fn();
@@ -203,8 +204,8 @@ describe('SchulteilnahmeEffects: Anmeldung', () => {
         it('should keep the effects stream alive after an error occurred', async () => {
             const { action$, effects, httpServiceMock } = context;
 
-            const httpFirst$ = new Subject<Teilnahme>();
-            const httpSecond$ = new Subject<Teilnahme>();
+            const httpFirst$ = new Subject<Schulteilnahme>();
+            const httpSecond$ = new Subject<Schulteilnahme>();
 
             httpServiceMock.schuleAnmelden.mockReturnValueOnce(httpFirst$).mockReturnValueOnce(httpSecond$);
 

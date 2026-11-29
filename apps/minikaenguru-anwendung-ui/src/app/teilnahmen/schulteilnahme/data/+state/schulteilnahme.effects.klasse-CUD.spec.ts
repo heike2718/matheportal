@@ -1,5 +1,5 @@
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
-import { Klasse, KlasseDialogData, KlasseDialogResult, KlasseRequest } from '../../model/klasse.model';
+import { Klasse, KlasseDialogData, KlasseDialogResult, KlasseRequest } from '../../model/schulteilnahme.model';
 import { createSchulteilnahmeEffectsTestdaten } from './schulteilnahme.effects.testdaten';
 import { setupSchulteilnahmeEffectsTest } from './schulteilnahme.effects.testsetup';
 import { SchulteilnahmeActions } from './schulteilnahme.actions';

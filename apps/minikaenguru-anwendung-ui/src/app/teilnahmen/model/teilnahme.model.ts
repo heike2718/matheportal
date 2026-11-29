@@ -7,8 +7,6 @@ export const AUSWERUNGSART = {
     offline: 'OFFLINE',
 } as const satisfies Record<string, Auswertungsart>;
 
-export type Teilnahme = components['schemas']['Teilnahme'];
-
 export interface AuswertungsartDialogData {
     readonly schulkuerzel: string;
     readonly auswertungsart: Auswertungsart | undefined;
@@ -19,5 +17,3 @@ export interface AuswertungsartDialogResult {
     schulkuerzel: string;
     gewaehlteAuswertungsart: Auswertungsart;
 }
-
-export type Person = components['schemas']['Person'];

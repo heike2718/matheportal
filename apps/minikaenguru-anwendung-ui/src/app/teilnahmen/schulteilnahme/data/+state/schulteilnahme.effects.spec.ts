@@ -1,10 +1,10 @@
 import { Action } from '@ngrx/store';
 import { finalize, firstValueFrom, of, Subject, throwError } from 'rxjs';
-import { Teilnahme } from '../../../model/teilnahme.model';
 import { SchulteilnahmeActions } from './schulteilnahme.actions';
 import { selectTeilnahme, selectTeilnahmeLoadState } from './schulteilnahme.selectors';
 import { setupSchulteilnahmeEffectsTest } from './schulteilnahme.effects.testsetup';
 import { createSchulteilnahmeEffectsTestdaten } from './schulteilnahme.effects.testdaten';
+import { Schulteilnahme } from '../../model/schulteilnahme.model';
 
 describe('SchulteilnahmeEffects: Teilnahme laden', () => {
     let context: ReturnType<typeof setupSchulteilnahmeEffectsTest>;
@@ -113,15 +113,15 @@ describe('SchulteilnahmeEffects: Teilnahme laden', () => {
 
             const firstResult = teilnahme;
 
-            const secondResult: Teilnahme = {
+            const secondResult: Schulteilnahme = {
                 ...teilnahme,
                 anzahlKlassen: 3,
                 anzahlKinder: 74,
                 anzahlLoesungszettel: 38,
             };
 
-            const httpFirst$ = new Subject<Teilnahme>();
-            const httpSecond$ = new Subject<Teilnahme>();
+            const httpFirst$ = new Subject<Schulteilnahme>();
+            const httpSecond$ = new Subject<Schulteilnahme>();
 
             const firstRequestFinalized = vi.fn();
 
@@ -164,8 +164,8 @@ describe('SchulteilnahmeEffects: Teilnahme laden', () => {
         it('should keep the effects stream alive after an error occurred', async () => {
             const { action$, effects, httpServiceMock } = context;
 
-            const httpFirst$ = new Subject<Teilnahme>();
-            const httpSecond$ = new Subject<Teilnahme>();
+            const httpFirst$ = new Subject<Schulteilnahme>();
+            const httpSecond$ = new Subject<Schulteilnahme>();
 
             httpServiceMock.loadAktuelleSchulteilnahme.mockReturnValueOnce(httpFirst$).mockReturnValueOnce(httpSecond$);
 

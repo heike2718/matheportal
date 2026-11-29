@@ -12,11 +12,17 @@ import {
     selectTeilnahme,
     selectTeilnahmeLoadState,
 } from './schulteilnahme.selectors';
-import { Person, Teilnahme } from '../../../model/teilnahme.model';
 import { DURCHFUEHRUNGSART } from '../../../../core/wettbewerbsdurchfuehrende/model/wettbewerbsdurchfuehrende.model';
 import { lehrpersonBerechtigungVerweigert } from '../../../../lehrperson/api/lehrperson-store.events';
 import { selectSchuleWettbewerbskontext } from '../../../../schule/api/public-schule.selectors';
-import { Klasse, KlasseDialogData, KlasseDialogResult, KlasseRequest } from '../../model/klasse.model';
+import {
+    Klasse,
+    KlasseDialogData,
+    KlasseDialogResult,
+    KlasseRequest,
+    Person,
+    Schulteilnahme,
+} from '../../model/schulteilnahme.model';
 import { Router } from '@angular/router';
 import { portalRoutes } from '@matheportal/portal-navigation';
 import { Dialog } from '@angular/cdk/dialog';
@@ -37,7 +43,7 @@ export class SchulteilnahmeEffects {
             ofType(SchulteilnahmeActions.ensureSchulteilnahmeGeladen),
             withLatestFrom(this.#store.select(selectTeilnahme), this.#store.select(selectTeilnahmeLoadState)),
             filter(([{ schulkuerzel }, teilnahme, loadState]) => {
-                const andereSchule = teilnahme !== undefined && teilnahme.kuerzel !== schulkuerzel;
+                const andereSchule = teilnahme !== undefined && teilnahme.schule.kuerzel !== schulkuerzel;
                 const needsLoad = loadState === 'not-loaded' || loadState === 'technical-error';
                 return andereSchule || needsLoad;
             }),
@@ -50,7 +56,7 @@ export class SchulteilnahmeEffects {
             ofType(SchulteilnahmeActions.schulteilnahmeLaden),
             switchMap(({ schulkuerzel }) =>
                 this.#httpService.loadAktuelleSchulteilnahme(schulkuerzel).pipe(
-                    map((teilnahme: Teilnahme) =>
+                    map((teilnahme: Schulteilnahme) =>
                         SchulteilnahmeActions.teilnahmeGeladen({
                             teilnahme,
                         })
@@ -64,24 +70,18 @@ export class SchulteilnahmeEffects {
     readonly ensureAnmeldendePersonGeladenOnTeilnahmeAngemeldetOrGeladen$ = createEffect(() =>
         this.#actions.pipe(
             ofType(SchulteilnahmeActions.teilnahmeAngemeldet, SchulteilnahmeActions.teilnahmeGeladen),
-            map(action => ({
-                schulkuerzel: action.teilnahme.kuerzel,
-                durchfuehrungsart: action.teilnahme.durchfuehrungsart,
-            })),
-            filter(({ durchfuehrungsart }) => durchfuehrungsart === DURCHFUEHRUNGSART.schule),
-            map(({ schulkuerzel }) => SchulteilnahmeActions.ensureAnmeldendePersonGeladen({ schulkuerzel }))
+            map(({ teilnahme }) =>
+                SchulteilnahmeActions.ensureAnmeldendePersonGeladen({ schulkuerzel: teilnahme.schule.kuerzel })
+            )
         )
     );
 
     readonly ensureKlassenGeladenOnTeilnahmeAngemeldetOrGeladen$ = createEffect(() =>
         this.#actions.pipe(
             ofType(SchulteilnahmeActions.teilnahmeAngemeldet, SchulteilnahmeActions.teilnahmeGeladen),
-            map(action => ({
-                schulkuerzel: action.teilnahme.kuerzel,
-                durchfuehrungsart: action.teilnahme.durchfuehrungsart,
-            })),
-            filter(({ durchfuehrungsart }) => durchfuehrungsart === DURCHFUEHRUNGSART.schule),
-            map(({ schulkuerzel }) => SchulteilnahmeActions.ensureKlassenGeladen({ schulkuerzel }))
+            map(({ teilnahme }) =>
+                SchulteilnahmeActions.ensureKlassenGeladen({ schulkuerzel: teilnahme.schule.kuerzel })
+            )
         )
     );
 
@@ -162,7 +162,8 @@ export class SchulteilnahmeEffects {
                 this.#httpService.schuleAnmelden(schulkuerzel, auswertungsart).pipe(
                     withLatestFrom(this.#store.select(selectSchuleWettbewerbskontext)),
                     filter(
-                        ([teilnahme, wettbewerbskontext]) => teilnahme.kuerzel === wettbewerbskontext?.schule.kuerzel
+                        ([teilnahme, wettbewerbskontext]) =>
+                            teilnahme.schule.kuerzel === wettbewerbskontext?.schule.kuerzel
                     ),
                     map(([teilnahme]) =>
                         SchulteilnahmeActions.teilnahmeAngemeldet({

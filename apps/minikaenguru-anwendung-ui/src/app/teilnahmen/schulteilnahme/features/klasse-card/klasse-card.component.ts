@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { Klasse } from '../../model/klasse.model';
+import { Klasse } from '../../model/schulteilnahme.model';
 
 @Component({
     selector: 'mka-klasse-card',

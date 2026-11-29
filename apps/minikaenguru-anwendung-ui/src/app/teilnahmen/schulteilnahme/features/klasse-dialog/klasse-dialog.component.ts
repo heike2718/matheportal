@@ -9,7 +9,7 @@ import {
     MINIKAENGURU_TEXT_VALIDATION_HINT,
     notBlankValidator,
 } from '@matheportal/shared-utils';
-import { KlasseDialogData, KlasseDialogResult, KlasseRequest } from '../../model/klasse.model';
+import { KlasseDialogData, KlasseDialogResult, KlasseRequest } from '../../model/schulteilnahme.model';
 
 @Component({
     imports: [ReactiveFormsModule, DialogModule, MatFormFieldModule, MatInputModule, MatButtonModule],

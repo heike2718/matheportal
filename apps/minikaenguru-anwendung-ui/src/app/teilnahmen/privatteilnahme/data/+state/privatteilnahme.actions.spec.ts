@@ -1,4 +1,4 @@
-import { Teilnahme } from '../../../model/teilnahme.model';
+import { Privatteilnahme } from '../../model/privatteilnahme.model';
 import { PrivatteilnahmeActions } from './privatteilnahme.actions';
 
 describe('PrivatteilnahmeActions', () => {
@@ -19,13 +19,10 @@ describe('PrivatteilnahmeActions', () => {
     });
 
     it('should create the teilnahmeGeladen action', () => {
-        const teilnahme: Teilnahme = {
+        const teilnahme: Privatteilnahme = {
             angemeldetAm: '02.04.2026',
             anzahlKinder: 3,
-            anzahlKlassen: 0,
             anzahlLoesungszettel: 2,
-            auswertungsart: 'ONLINE',
-            durchfuehrungsart: 'PRIVAT',
             jahr: 2026,
             kuerzel: 'P123456789',
         };
@@ -57,13 +54,10 @@ describe('PrivatteilnahmeActions', () => {
     });
 
     it('should create the teilnahmeAngemeldet action', () => {
-        const teilnahme: Teilnahme = {
+        const teilnahme: Privatteilnahme = {
             angemeldetAm: '02.04.2026',
             anzahlKinder: 3,
-            anzahlKlassen: 0,
             anzahlLoesungszettel: 2,
-            auswertungsart: 'ONLINE',
-            durchfuehrungsart: 'PRIVAT',
             jahr: 2026,
             kuerzel: 'P123456789',
         };

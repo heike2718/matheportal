@@ -2,22 +2,37 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { of } from 'rxjs';
 import { ERROR_MESSAGE_HANDLED_LOCALLY } from '@matheportal/feedback-contracts';
-import { Auswertungsart, AUSWERUNGSART, Teilnahme } from '../../model/teilnahme.model';
-import { DURCHFUEHRUNGSART } from '../../../core/wettbewerbsdurchfuehrende/model/wettbewerbsdurchfuehrende.model';
+import { Auswertungsart, AUSWERUNGSART } from '../../model/teilnahme.model';
+import { Schule } from '../../../core/model/schulkatalog.model';
 import { MINIKAENGURU_ANWENDUNG_CONFIGURATION } from '../../../config/minikaenguru-anwendung.configuration';
 import { SchulteilnahmeHttpService } from './schulteilnahme-http.service';
-import { Klasse, KlasseRequest } from '../model/klasse.model';
+import { Klasse, KlasseRequest } from '../model/schulteilnahme.model';
+import { Schulteilnahme } from '../model/schulteilnahme.model';
 
 describe('SchulteilnahmeHttpService', () => {
-    const teilnahme: Teilnahme = {
+    const schule: Schule = {
+        kuerzel: 'S1234567',
+        name: 'Albert-Einstein-Schule',
+        ort: {
+            kuerzel: 'O-1',
+            name: 'Ulm',
+            anzahlSchulen: 45,
+            land: {
+                kuerzel: 'DE-BW',
+                name: 'Baden-Württemberg',
+                anzahlOrte: 1345,
+            },
+        },
+    };
+
+    const teilnahme: Schulteilnahme = {
         angemeldetAm: '27.02.2027',
         anzahlKinder: 56,
         anzahlKlassen: 0,
         anzahlLoesungszettel: 14,
         auswertungsart: 'ONLINE',
-        durchfuehrungsart: DURCHFUEHRUNGSART.privat,
         jahr: 2027,
-        kuerzel: 'S1234567',
+        schule,
     };
 
     const klassen: Klasse[] = [

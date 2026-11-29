@@ -1,18 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Action } from '@ngrx/store';
 import { userLoggedOut } from '@matheportal/auth-api';
-import { Teilnahme } from '../../../model/teilnahme.model';
 import { initialPrivatteilnahmeState, privatteilnahmeFeature, PrivatteilnahmeState } from './privatteilnahme.reducer';
 import { PrivatteilnahmeActions } from './privatteilnahme.actions';
+import { Privatteilnahme } from '../../model/privatteilnahme.model';
 
 describe('teilnahmeReducer', () => {
-    const teilnahme: Teilnahme = {
+    const teilnahme: Privatteilnahme = {
         angemeldetAm: '02.04.2026',
         anzahlKinder: 3,
-        anzahlKlassen: 0,
         anzahlLoesungszettel: 2,
-        auswertungsart: 'ONLINE',
-        durchfuehrungsart: 'PRIVAT',
         jahr: 2026,
         kuerzel: 'P123456789',
     };

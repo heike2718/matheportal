@@ -13,7 +13,7 @@ import { AUTHORIZED_RESOURCE_LOAD_STATE } from '@matheportal/shared-model';
 import { BehaviorSubject, firstValueFrom, isObservable, Observable, Subject } from 'rxjs';
 import { SchulteilnahmeFacade } from './schulteilnahme.facade';
 import { mkaKlasseGuard } from './mka-klasse.guard';
-import { Klasse } from '../model/klasse.model';
+import { Klasse } from '../model/schulteilnahme.model';
 
 describe('mkaKlasseGuard', () => {
     const schulkuerzel = 'S1234567';

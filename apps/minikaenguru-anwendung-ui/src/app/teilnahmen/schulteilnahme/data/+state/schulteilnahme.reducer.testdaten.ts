@@ -1,17 +1,31 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Person, Teilnahme } from '../../../model/teilnahme.model';
-import { Klasse } from '../../model/klasse.model';
+import { Klasse, Schulteilnahme, Person } from '../../model/schulteilnahme.model';
+import { Schule } from '../../../../core/model/schulkatalog.model';
 
 export function createSchulteilnahmeTestdaten() {
-    const teilnahme: Teilnahme = {
+    const schule: Schule = {
+        kuerzel: 'S1234567',
+        name: 'Baumschule',
+        ort: {
+            land: {
+                kuerzel: 'DE-BB',
+                name: 'Brandenburg',
+                anzahlOrte: 456,
+            },
+            kuerzel: 'O1234567',
+            name: 'Waldeck',
+            anzahlSchulen: 13,
+        },
+    };
+
+    const teilnahme: Schulteilnahme = {
         angemeldetAm: '02.04.2026',
         anzahlKinder: 3,
         anzahlKlassen: 1,
         anzahlLoesungszettel: 2,
         auswertungsart: 'ONLINE',
-        durchfuehrungsart: 'SCHULE',
         jahr: 2026,
-        kuerzel: 'S1234567',
+        schule,
     };
 
     const person: Person = {

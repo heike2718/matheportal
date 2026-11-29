@@ -11,7 +11,6 @@ import { firstValueFrom } from 'rxjs';
 import { MESSAGE_PUBLISHER } from '@matheportal/error-handling-api';
 import { ERROR_MESSAGE_HANDLED_LOCALLY } from '@matheportal/feedback-contracts';
 import { MINIKAENGURU_ANWENDUNG_CONFIGURATION } from '../../../../config/minikaenguru-anwendung.configuration';
-import { Teilnahme } from '../../../model/teilnahme.model';
 import { SchulteilnahmeFacade } from '../../api/schulteilnahme.facade';
 import { SchulteilnahmeEffects } from '../../data/+state/schulteilnahme.effects';
 import {
@@ -20,7 +19,7 @@ import {
     SchulteilnahmeState,
 } from '../../data/+state/schulteilnahme.reducer';
 import { SchulteilnahmeHttpService } from '../../data/schulteilnahme-http.service';
-import { Klasse } from '../../model/klasse.model';
+import { Klasse, Schulteilnahme } from '../../model/schulteilnahme.model';
 import { SchulteilnahmeComponent } from './schulteilnahme.component';
 
 describe('Schulteilnahme: Klasse anlegen integration', () => {
@@ -38,15 +37,27 @@ describe('Schulteilnahme: Klasse anlegen integration', () => {
     }
 
     it('should create a class through the dialog and show the REST response in the class list', async () => {
-        const teilnahme: Teilnahme = {
+        const teilnahme: Schulteilnahme = {
             angemeldetAm: '02.04.2026',
             anzahlKinder: 3,
             anzahlKlassen: 2,
             anzahlLoesungszettel: 2,
             auswertungsart: 'ONLINE',
-            durchfuehrungsart: 'SCHULE',
             jahr: 2026,
-            kuerzel: schulkuerzel,
+            schule: {
+                kuerzel: 'S1234567',
+                name: 'Baumschule',
+                ort: {
+                    land: {
+                        kuerzel: 'DE-BB',
+                        name: 'Brandenburg',
+                        anzahlOrte: 456,
+                    },
+                    kuerzel: 'O1234567',
+                    name: 'Waldeck',
+                    anzahlSchulen: 13,
+                },
+            },
         };
 
         const klassen: Klasse[] = [

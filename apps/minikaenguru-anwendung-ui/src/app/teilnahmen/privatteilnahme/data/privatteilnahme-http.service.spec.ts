@@ -1,20 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { of } from 'rxjs';
 import { ERROR_MESSAGE_HANDLED_LOCALLY } from '@matheportal/feedback-contracts';
-import { Teilnahme } from '../../model/teilnahme.model';
-import { DURCHFUEHRUNGSART } from '../../../core/wettbewerbsdurchfuehrende/model/wettbewerbsdurchfuehrende.model';
 import { PrivatteilnahmeHttpService } from './privatteilnahme-http.service';
 import { MINIKAENGURU_ANWENDUNG_CONFIGURATION } from '../../../config/minikaenguru-anwendung.configuration';
+import { Privatteilnahme } from '../model/privatteilnahme.model';
 
 describe('PrivatteilnahmeHttpService', () => {
-    const teilnahme: Teilnahme = {
+    const teilnahme: Privatteilnahme = {
         angemeldetAm: '27.02.2027',
         anzahlKinder: 56,
-        anzahlKlassen: 0,
         anzahlLoesungszettel: 14,
-        auswertungsart: 'ONLINE',
-        durchfuehrungsart: DURCHFUEHRUNGSART.privat,
         jahr: 2027,
         kuerzel: 'P123456789',
     };

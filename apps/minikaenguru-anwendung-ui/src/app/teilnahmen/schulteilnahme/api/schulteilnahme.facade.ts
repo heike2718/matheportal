@@ -14,7 +14,7 @@ import {
     selectTeilnahmeLoadState,
 } from '../data/+state/schulteilnahme.selectors';
 import { SchulteilnahmeActions } from '../data/+state/schulteilnahme.actions';
-import { Klasse } from '../model/klasse.model';
+import { Klasse } from '../model/schulteilnahme.model';
 
 @Injectable()
 export class SchulteilnahmeFacade {

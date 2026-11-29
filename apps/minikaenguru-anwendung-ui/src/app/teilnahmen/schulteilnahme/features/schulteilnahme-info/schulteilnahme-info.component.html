@@ -1,0 +1,56 @@
+<div class="schulteilnahme-info">
+    <header class="schulteilnahme-info__header">
+        <h2 class="schulteilnahme-info__title">Aktueller Wettbewerb - {{ teilnahme().jahr }}</h2>
+    </header>
+
+    <mat-card appearance="outlined" class="schulteilnahme-info__card">
+        <mat-card-header>
+            <mat-card-title data-testid="card-title">{{ teilnahme().schule.name }}</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+            <dl class="schulteilnahme-info__details">
+                <div class="schulteilnahme-info__detail">
+                    <dt class="schulteilnahme-info__label">Auswertungsart</dt>
+                    <dd class="schulteilnahme-info__value" data-testid="auswertungsart">
+                        {{ teilnahme().auswertungsart === 'ONLINE' ? 'Online-Auswertung' : 'Offline-Auswertung' }}
+                    </dd>
+                </div>
+
+                <div class="schulteilnahme-info__detail">
+                    <dt class="schulteilnahme-info__label">Angemeldet am</dt>
+                    <dd class="schulteilnahme-info__value" data-testid="angemeldet-am">
+                        {{ teilnahme().angemeldetAm }}
+                    </dd>
+                </div>
+
+                @if (teilnahme().angemeldetDurch; as person) {
+                    <div class="schulteilnahme-info__detail" data-testid="abschnitt-angemeldet-durch">
+                        <dt class="schulteilnahme-info__label">Angemeldet durch</dt>
+                        <dd class="schulteilnahme-info__value" aria-live="polite" data-testid="angemeldet-durch">
+                            {{ person.fullName }}
+                        </dd>
+                    </div>
+                }
+            </dl>
+
+            <dl class="schulteilnahme-info__counts">
+                @if (teilnahme().auswertungsart === 'ONLINE') {
+                    <div class="schulteilnahme-info__count">
+                        <dt class="schulteilnahme-info__label">Erfasste Kinder</dt>
+                        <dd class="schulteilnahme-info__number" data-testid="anzahl-kinder">
+                            {{ teilnahme().anzahlKinder }}
+                        </dd>
+                    </div>
+                }
+
+                <div class="schulteilnahme-info__count">
+                    <dt class="schulteilnahme-info__label">Erfasste Lösungszettel</dt>
+                    <dd class="schulteilnahme-info__number" data-testid="anzahl-loesungszettel">
+                        {{ teilnahme().anzahlLoesungszettel }}
+                    </dd>
+                </div>
+            </dl>
+        </mat-card-content>
+    </mat-card>
+</div>

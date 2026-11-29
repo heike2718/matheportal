@@ -1,11 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { MINIKAENGURU_ANWENDUNG_CONFIGURATION } from '../../../config/minikaenguru-anwendung.configuration';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
-import { Auswertungsart, Person, Teilnahme } from '../../model/teilnahme.model';
+import { Auswertungsart } from '../../model/teilnahme.model';
 import { Observable } from 'rxjs';
 import { paths } from '../../../generated/api-types';
 import { ERROR_MESSAGE_HANDLED_LOCALLY } from '@matheportal/feedback-contracts';
-import { Klasse, KlasseRequest } from '../model/klasse.model';
+import { Klasse, KlasseRequest, Schulteilnahme, Person } from '../model/schulteilnahme.model';
 
 @Injectable()
 export class SchulteilnahmeHttpService {
@@ -18,10 +18,10 @@ export class SchulteilnahmeHttpService {
      * @param auswertungsart beabsichtigte Auswertungsart
      * @returns Observable auf Teilnahme
      */
-    public schuleAnmelden(schulkuerzel: string, auswertungsart: Auswertungsart): Observable<Teilnahme> {
+    public schuleAnmelden(schulkuerzel: string, auswertungsart: Auswertungsart): Observable<Schulteilnahme> {
         const pathTemplate: keyof paths = '/api/schulen/{schuleId}/aktuelle-teilnahme';
         const path = pathTemplate.replace('{schuleId}', schulkuerzel);
-        return this.#httpClient.post<Teilnahme>(this.#config.apiUrl + path, null, {
+        return this.#httpClient.post<Schulteilnahme>(this.#config.apiUrl + path, null, {
             params: new HttpParams().set('auswertungsart', auswertungsart),
             context: new HttpContext().set(ERROR_MESSAGE_HANDLED_LOCALLY, true),
             withCredentials: true,
@@ -32,10 +32,10 @@ export class SchulteilnahmeHttpService {
      * Läd die Daten der aktuellen Teilnahme der Schule.
      * @returns Observable auf Teilnahme
      */
-    public loadAktuelleSchulteilnahme(schulkuerzel: string): Observable<Teilnahme> {
+    public loadAktuelleSchulteilnahme(schulkuerzel: string): Observable<Schulteilnahme> {
         const pathTemplate: keyof paths = '/api/schulen/{schuleId}/aktuelle-teilnahme';
         const path = pathTemplate.replace('{schuleId}', schulkuerzel);
-        return this.#httpClient.get<Teilnahme>(this.#config.apiUrl + path, {
+        return this.#httpClient.get<Schulteilnahme>(this.#config.apiUrl + path, {
             context: new HttpContext().set(ERROR_MESSAGE_HANDLED_LOCALLY, true),
             withCredentials: true,
         });

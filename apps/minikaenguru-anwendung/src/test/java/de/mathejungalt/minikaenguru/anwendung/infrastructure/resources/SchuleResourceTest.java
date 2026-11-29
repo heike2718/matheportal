@@ -20,9 +20,8 @@ import de.mathejungalt.minikaenguru.anwendung.domain.generated.Person;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.Schule;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.SchuleWettbewerbskontext;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.Schulkollegium;
-import de.mathejungalt.minikaenguru.anwendung.domain.generated.Teilnahme;
+import de.mathejungalt.minikaenguru.anwendung.domain.generated.Schulteilnahme;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.Wettbewerb;
-import de.mathejungalt.minikaenguru.anwendung.domain.generated.Wettbewerbsdurchfuehrungsart;
 import de.mathejungalt.minikaenguru.anwendung.domain.wettbewerb.WettbewerbService;
 import de.mathejungalt.minikaenguru.anwendung.domain.wettbewerbsdurchfuehrende.UserDetails;
 import de.mathejungalt.minikaenguru.anwendung.infrastructure.authprovider.AuthproviderRestClient;
@@ -315,7 +314,7 @@ public class SchuleResourceTest {
         final Wettbewerb aktuellerWettbewerb = wettbewerbService.loadAktuellenWettbewerb();
 
         try {
-            final Teilnahme teilnahme = given()
+            final Schulteilnahme teilnahme = given()
                     .pathParam("schuleId", SCHULE_SANDRA_SATZ)
                     .queryParam("auswertungsart", auswertungsart)
                     .post("/aktuelle-teilnahme")
@@ -323,33 +322,32 @@ public class SchuleResourceTest {
                     .statusCode(201)
                     .and()
                     .extract()
-                    .as(Teilnahme.class);
+                    .as(Schulteilnahme.class);
 
             // assert
-            assertAll(() -> assertNotNull(teilnahme), () -> assertEquals(SCHULE_SANDRA_SATZ, teilnahme.getKuerzel()),
+            assertAll(() -> assertNotNull(teilnahme),
+                    () -> assertEquals(SCHULE_SANDRA_SATZ, teilnahme.getSchule().getKuerzel()),
                     () -> assertEquals(aktuellerWettbewerb.getJahr(), teilnahme.getJahr()),
                     () -> assertEquals(Auswertungsart.OFFLINE, teilnahme.getAuswertungsart()),
-                    () -> assertEquals(Wettbewerbsdurchfuehrungsart.SCHULE, teilnahme.getDurchfuehrungsart()),
                     () -> assertNull(teilnahme.getAngemeldetDurch()),
                     () -> assertEquals(0, teilnahme.getAnzahlKinder()),
                     () -> assertEquals(0, teilnahme.getAnzahlKlassen()),
                     () -> assertEquals(0, teilnahme.getAnzahlLoesungszettel()),
                     () -> assertNotNull(teilnahme.getAngemeldetAm()));
 
-            final Teilnahme aktuelleTeilnahme = given()
+            final Schulteilnahme aktuelleTeilnahme = given()
                     .pathParam("schuleId", SCHULE_SANDRA_SATZ)
                     .get("/aktuelle-teilnahme")
                     .then()
                     .statusCode(200)
                     .and()
                     .extract()
-                    .as(Teilnahme.class);
+                    .as(Schulteilnahme.class);
 
             assertAll(() -> assertNotNull(aktuelleTeilnahme),
-                    () -> assertEquals(SCHULE_SANDRA_SATZ, aktuelleTeilnahme.getKuerzel()),
+                    () -> assertEquals(SCHULE_SANDRA_SATZ, aktuelleTeilnahme.getSchule().getKuerzel()),
                     () -> assertEquals(aktuellerWettbewerb.getJahr(), aktuelleTeilnahme.getJahr()),
                     () -> assertEquals(Auswertungsart.OFFLINE, teilnahme.getAuswertungsart()),
-                    () -> assertEquals(Wettbewerbsdurchfuehrungsart.SCHULE, aktuelleTeilnahme.getDurchfuehrungsart()),
                     () -> assertNull(aktuelleTeilnahme.getAngemeldetDurch()),
                     () -> assertEquals(0, aktuelleTeilnahme.getAnzahlKinder()),
                     () -> assertEquals(0, aktuelleTeilnahme.getAnzahlKlassen()),
@@ -401,7 +399,7 @@ public class SchuleResourceTest {
                 .statusCode(200)
                 .and()
                 .extract()
-                .as(Teilnahme.class);
+                .as(Schulteilnahme.class);
     }
 
     @Test

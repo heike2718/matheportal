@@ -14,7 +14,7 @@
     </a>
 
     @if (teilnahme(); as aktuelleTeilnahme) {
-        <mka-teilnahme-info [teilnahme]="aktuelleTeilnahme" />
+        <mka-schulteilnahme-info [teilnahme]="aktuelleTeilnahme" />
 
         @if (aktuelleTeilnahme.auswertungsart === 'ONLINE') {
             <mka-klassen-list

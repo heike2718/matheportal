@@ -10,11 +10,9 @@
             <!-- Aktueller Wettbewerb -->
             <mat-card appearance="outlined" class="privatperson-dashboard__card">
                 <mat-card-header>
-                    <mat-card-title data-testid="aktueller-wettbewerb-title"> Aktueller Wettbewerb </mat-card-title>
-
-                    <mat-card-subtitle data-testid="aktueller-wettbewerb-subtitle">
-                        Minikänguru {{ aktuellerWettbewerb().jahr }}
-                    </mat-card-subtitle>
+                    <mat-card-title data-testid="aktueller-wettbewerb-title">
+                        Aktueller Wettbewerb - {{ aktuellerWettbewerb().jahr }}
+                    </mat-card-title>
                 </mat-card-header>
 
                 <mat-card-content>

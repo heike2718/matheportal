@@ -1,16 +1,16 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
-import { Auswertungsart, Person, Teilnahme } from '../../../model/teilnahme.model';
-import { Klasse, KlasseRequest } from '../../model/klasse.model';
+import { Auswertungsart } from '../../../model/teilnahme.model';
+import { Klasse, KlasseRequest, Schulteilnahme, Person } from '../../model/schulteilnahme.model';
 
 export const SchulteilnahmeActions = createActionGroup({
     source: 'MKA Schulteilnahme',
     events: {
         ensureSchulteilnahmeGeladen: props<{ schulkuerzel: string }>(),
         schulteilnahmeLaden: props<{ schulkuerzel: string }>(),
-        teilnahmeGeladen: props<{ teilnahme: Teilnahme }>(),
+        teilnahmeGeladen: props<{ teilnahme: Schulteilnahme }>(),
         teilnahmeLadenFailed: props<{ error: Error }>(),
         schulteilnahmeAnmelden: props<{ schulkuerzel: string; auswertungsart: Auswertungsart }>(),
-        teilnahmeAngemeldet: props<{ teilnahme: Teilnahme }>(),
+        teilnahmeAngemeldet: props<{ teilnahme: Schulteilnahme }>(),
         teilnahmeAnmeldenFailed: props<{ error: Error }>(),
         auswertungsartWaehlen: emptyProps(),
         auswertungsartGewaehlt: props<{ auswertungsart: Auswertungsart }>(),

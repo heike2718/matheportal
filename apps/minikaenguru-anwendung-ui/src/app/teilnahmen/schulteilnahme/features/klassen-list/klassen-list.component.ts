@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { Klasse } from '../../model/klasse.model';
+import { Klasse } from '../../model/schulteilnahme.model';
 import { KlasseCardComponent } from '../klasse-card/klasse-card.component';
 
 @Component({

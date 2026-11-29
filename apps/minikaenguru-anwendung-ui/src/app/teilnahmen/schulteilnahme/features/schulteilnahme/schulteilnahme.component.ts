@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TeilnahmeInfoComponent } from '../../../components/teilnahme-info/teilnahme-info.component';
 import { SchulteilnahmeFacade } from '../../api/schulteilnahme.facade';
 import { KlassenListComponent } from '../klassen-list/klassen-list.component';
-import { Klasse } from '../../model/klasse.model';
+import { Klasse } from '../../model/schulteilnahme.model';
+import { SchulteilnahmeInfoComponent } from '../schulteilnahme-info/schulteilnahme-info.component';
 
 @Component({
     selector: 'mka-schulteilnahme',
-    imports: [RouterLink, TeilnahmeInfoComponent, KlassenListComponent],
+    imports: [RouterLink, SchulteilnahmeInfoComponent, KlassenListComponent],
     templateUrl: './schulteilnahme.component.html',
     styleUrl: './schulteilnahme.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,7 +24,7 @@ export class SchulteilnahmeComponent {
     }
 
     onKlasseAnlegen(): void {
-        this.#schulteilnahmeFacade.klasseAnlegenRequested(this.teilnahme()?.kuerzel);
+        this.#schulteilnahmeFacade.klasseAnlegenRequested(this.teilnahme()?.schule.kuerzel);
     }
 
     onAlleKlassenLoeschen(): void {

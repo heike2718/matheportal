@@ -7,7 +7,7 @@ import { Store } from '@ngrx/store';
 import { PrivatteilnahmeHttpService } from '../privatteilnahme-http.service';
 import { PrivatteilnahmeActions } from './privatteilnahme.actions';
 import { selectTeilnahmeLoadState } from './privatteilnahme.selectors';
-import { Teilnahme } from '../../../model/teilnahme.model';
+import { Privatteilnahme } from '../../model/privatteilnahme.model';
 
 @Injectable()
 export class PrivatteilnahmeEffects {
@@ -30,7 +30,7 @@ export class PrivatteilnahmeEffects {
             ofType(PrivatteilnahmeActions.privatteilnahmeLaden),
             switchMap(() =>
                 this.#httpService.loadAktuellePrivatteilnahme().pipe(
-                    map((teilnahme: Teilnahme) =>
+                    map((teilnahme: Privatteilnahme) =>
                         PrivatteilnahmeActions.teilnahmeGeladen({
                             teilnahme,
                         })
@@ -64,7 +64,7 @@ export class PrivatteilnahmeEffects {
             ofType(PrivatteilnahmeActions.privatteilnahmeAnmelden),
             exhaustMap(() =>
                 this.#httpService.privatAnmelden().pipe(
-                    map((teilnahme: Teilnahme) =>
+                    map((teilnahme: Privatteilnahme) =>
                         PrivatteilnahmeActions.teilnahmeAngemeldet({
                             teilnahme,
                         })

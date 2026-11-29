@@ -6,15 +6,14 @@ import {
     lehrpersonBerechtigungVerweigert,
     schuleAusgewaehlt,
 } from '../../../../lehrperson/api/lehrperson-store.events';
-import { Teilnahme } from '../../../model/teilnahme.model';
 import { SchulteilnahmeActions } from './schulteilnahme.actions';
-import { Klasse } from '../../model/klasse.model';
+import { Klasse, Schulteilnahme } from '../../model/schulteilnahme.model';
 
 const SCHULTEILNAHME_FEATURE_KEY = 'MKASchulteilnahme';
 
 export interface SchulteilnahmeState {
     readonly teilnahmeLoadState: AUTHORIZED_RESOURCE_LOAD_STATE;
-    readonly teilnahme: Teilnahme | undefined;
+    readonly teilnahme: Schulteilnahme | undefined;
     readonly anmeldendePersonLoadState: AUTHORIZED_RESOURCE_LOAD_STATE;
     readonly klassen: Klasse[];
     readonly klassenLoadState: AUTHORIZED_RESOURCE_LOAD_STATE;
@@ -35,7 +34,7 @@ export const schulteilnahmeFeature = createFeature({
     reducer: createReducer<SchulteilnahmeState>(
         initialSchulteilnahmeState,
         on(SchulteilnahmeActions.schulteilnahmeLaden, (state, { schulkuerzel }) => {
-            return (state.teilnahmeLoadState === 'loaded' && state.teilnahme?.kuerzel !== schulkuerzel) ||
+            return (state.teilnahmeLoadState === 'loaded' && state.teilnahme?.schule.kuerzel !== schulkuerzel) ||
                 state.teilnahmeLoadState === 'technical-error'
                 ? initialSchulteilnahmeState
                 : state;
@@ -58,7 +57,7 @@ export const schulteilnahmeFeature = createFeature({
             klassenLoadState: 'not-loaded',
         })),
         on(SchulteilnahmeActions.anmeldendePersonGeladen, (state, { person }) => {
-            if (state.teilnahme && state.teilnahme.kuerzel === person.schulkuerzel) {
+            if (state.teilnahme && state.teilnahme.schule.kuerzel === person.schulkuerzel) {
                 return {
                     ...state,
                     teilnahme: { ...state.teilnahme, angemeldetDurch: person },
@@ -68,7 +67,7 @@ export const schulteilnahmeFeature = createFeature({
             return state;
         }),
         on(SchulteilnahmeActions.anmeldendePersonLadenFailed, (state, { schulkuerzel, error }) => {
-            if (state.teilnahme === undefined || state.teilnahme.kuerzel !== schulkuerzel) {
+            if (state.teilnahme === undefined || state.teilnahme.schule.kuerzel !== schulkuerzel) {
                 return state;
             }
             const neueTeilnahme = !state.teilnahme ? undefined : { ...state.teilnahme, angemeldetDurch: undefined };
@@ -80,7 +79,7 @@ export const schulteilnahmeFeature = createFeature({
             };
         }),
         on(SchulteilnahmeActions.klassenLaden, (state, { schulkuerzel }) => {
-            if (state.teilnahme == undefined || state.teilnahme.kuerzel !== schulkuerzel) {
+            if (state.teilnahme == undefined || state.teilnahme.schule.kuerzel !== schulkuerzel) {
                 if (state.klassenLoadState !== 'unauthorized') {
                     return { ...state, klassen: [], klassenLoadState: 'not-loaded' };
                 }
@@ -91,7 +90,7 @@ export const schulteilnahmeFeature = createFeature({
             return { ...state, klassen: [], klassenLoadState: 'not-loaded' };
         }),
         on(SchulteilnahmeActions.klassenGeladen, (state, { schulkuerzel, klassen }) => {
-            if (state.teilnahme && state.teilnahme.kuerzel === schulkuerzel) {
+            if (state.teilnahme && state.teilnahme.schule.kuerzel === schulkuerzel) {
                 return {
                     ...state,
                     klassen: klassen,
@@ -101,7 +100,7 @@ export const schulteilnahmeFeature = createFeature({
             return state;
         }),
         on(SchulteilnahmeActions.klasseAusgewaehlt, (state, { klasse }) => {
-            if (state.teilnahme === undefined || state.teilnahme.kuerzel !== klasse.schulkuerzel) {
+            if (state.teilnahme === undefined || state.teilnahme.schule.kuerzel !== klasse.schulkuerzel) {
                 return {
                     ...state,
                     klassen: [],
@@ -119,7 +118,7 @@ export const schulteilnahmeFeature = createFeature({
             };
         }),
         on(SchulteilnahmeActions.klassenLadenFailed, (state, { schulkuerzel, error }) => {
-            if (state.teilnahme === undefined || state.teilnahme.kuerzel !== schulkuerzel) {
+            if (state.teilnahme === undefined || state.teilnahme.schule.kuerzel !== schulkuerzel) {
                 return state;
             }
             return {
@@ -129,13 +128,13 @@ export const schulteilnahmeFeature = createFeature({
             };
         }),
         on(SchulteilnahmeActions.klasseAusRouteErmittelt, (state, { klasse }) => {
-            if (state.teilnahme === undefined || state.teilnahme.kuerzel !== klasse.schulkuerzel) {
+            if (state.teilnahme === undefined || state.teilnahme.schule.kuerzel !== klasse.schulkuerzel) {
                 return state;
             }
             return { ...state, ausgewaehlteKlasse: klasse };
         }),
         on(SchulteilnahmeActions.klasseAngelegt, (state, { klasse }) => {
-            if (state.teilnahme === undefined || state.teilnahme.kuerzel !== klasse.schulkuerzel) {
+            if (state.teilnahme === undefined || state.teilnahme.schule.kuerzel !== klasse.schulkuerzel) {
                 return state;
             }
             return {
@@ -145,7 +144,7 @@ export const schulteilnahmeFeature = createFeature({
             };
         }),
         on(SchulteilnahmeActions.klasseGeaendert, (state, { klasse }) => {
-            if (state.teilnahme === undefined || state.teilnahme.kuerzel !== klasse.schulkuerzel) {
+            if (state.teilnahme === undefined || state.teilnahme.schule.kuerzel !== klasse.schulkuerzel) {
                 return state;
             }
             const klassen: Klasse[] = state.klassen.map(kl => (kl.uuid !== klasse.uuid ? kl : klasse));
