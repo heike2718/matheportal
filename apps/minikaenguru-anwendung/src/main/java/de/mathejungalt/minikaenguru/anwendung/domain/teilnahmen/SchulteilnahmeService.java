@@ -150,7 +150,7 @@ public class SchulteilnahmeService {
         return mapFromEntity(teilnahmeEntity, getSchule(schuleId), false);
     }
 
-    private Schule getSchule(String schulkuerzel) {
+    private Schule getSchule(final String schulkuerzel) {
         // Das ist in Ordnung: da niemand Schulen, die bereits einmal am Wettbwerb
         // teilgenommen haben, jemals löscht, gibt es diese Schule IMMER.
         return schulkatalogService.loadSchulenByKuerzel(new String[] { schulkuerzel }).getFirst();
