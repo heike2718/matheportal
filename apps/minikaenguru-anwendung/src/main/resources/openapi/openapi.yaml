@@ -1033,6 +1033,8 @@ components:
                 - uuid
                 - schulkuerzel
                 - name
+                - anzahlKinder
+                - anzahlLoesungszettel
                 - version
             properties:
                 uuid:
@@ -1049,6 +1051,10 @@ components:
                     type: string
                     pattern: '^[\p{sc=Latin}\p{M}\p{N}\p{P}\p{S}\p{Zs}]*$'
                     maxLength: 55
+                anzahlKinder:
+                    type: integer
+                anzahlLoesungszettel:
+                    type: integer
                 version:
                     type: integer
         Klassenstufe:

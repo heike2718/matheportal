@@ -142,6 +142,11 @@ export function mapToErrorContext(error: Error, notFoundIsAValidResponseStatus: 
 export function extractErrorResponse(error: HttpErrorResponse, notFoundIsAValidResponseStatus: boolean): ErrorResponse {
     const httpStatus = error.status;
     const theError = error.error;
+
+    if (theError && theError['message']) {
+        return { message: theError['message'], constraintViolations: [] };
+    }
+
     if (!theError || !theError['constraintViolations'] || !theError['message']) {
         switch (httpStatus) {
             case HttpStatusCode.BadRequest:

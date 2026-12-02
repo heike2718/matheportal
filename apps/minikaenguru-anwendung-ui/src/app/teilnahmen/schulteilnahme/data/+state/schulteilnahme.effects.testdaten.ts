@@ -73,12 +73,16 @@ export function createSchulteilnahmeEffectsTestdaten() {
             name: 'Fuchsklasse',
             schulkuerzel: 'S1234567',
             uuid: 'abcdef',
+            anzahlKinder: 0,
+            anzahlLoesungszettel: 0,
             version: 0,
         },
         {
             name: 'Tuxklasse',
             schulkuerzel: 'S1234567',
             uuid: '123456',
+            anzahlKinder: 0,
+            anzahlLoesungszettel: 0,
             version: 0,
         },
     ];
@@ -88,6 +92,8 @@ export function createSchulteilnahmeEffectsTestdaten() {
             name: 'Kastanienklasse',
             schulkuerzel: '7654321S',
             uuid: '987654',
+            anzahlKinder: 0,
+            anzahlLoesungszettel: 0,
             version: 0,
         },
     ];

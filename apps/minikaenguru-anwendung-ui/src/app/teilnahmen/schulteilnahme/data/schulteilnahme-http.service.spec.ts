@@ -40,6 +40,8 @@ describe('SchulteilnahmeHttpService', () => {
             name: 'Fuchsklasse',
             schulkuerzel: 'S1234567',
             uuid: 'abcdef',
+            anzahlKinder: 0,
+            anzahlLoesungszettel: 0,
             version: 0,
         },
     ];

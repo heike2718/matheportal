@@ -12,7 +12,6 @@ import {
     selectTeilnahme,
     selectTeilnahmeLoadState,
 } from './schulteilnahme.selectors';
-import { DURCHFUEHRUNGSART } from '../../../../core/wettbewerbsdurchfuehrende/model/wettbewerbsdurchfuehrende.model';
 import { lehrpersonBerechtigungVerweigert } from '../../../../lehrperson/api/lehrperson-store.events';
 import { selectSchuleWettbewerbskontext } from '../../../../schule/api/public-schule.selectors';
 import {
@@ -263,7 +262,10 @@ export class SchulteilnahmeEffects {
                     map(result =>
                         SchulteilnahmeActions.klasseAnlegen({
                             schulkuerzel: result.schulkuerzel,
-                            klasseRequest: { name: result.name, version: 0 } satisfies KlasseRequest,
+                            klasseRequest: {
+                                name: result.name,
+                                version: 0,
+                            } satisfies KlasseRequest,
                         })
                     )
                 );
@@ -331,5 +333,37 @@ export class SchulteilnahmeEffects {
                 );
             })
         )
+    );
+
+    readonly klasseAendern$ = createEffect(() =>
+        this.#actions.pipe(
+            ofType(SchulteilnahmeActions.klasseAendern),
+            exhaustMap(({ schulkuerzel, klasseId, klasseRequest }) =>
+                this.#httpService.klasseAendern(schulkuerzel, klasseId, klasseRequest).pipe(
+                    map(klasse => SchulteilnahmeActions.klasseGeaendert({ klasse })),
+                    catchError((error: Error) => of(SchulteilnahmeActions.klasseAendernFailed({ schulkuerzel, error })))
+                )
+            )
+        )
+    );
+
+    readonly klasseAendernFailed$ = createEffect(
+        () =>
+            this.#actions.pipe(
+                ofType(SchulteilnahmeActions.klasseAendernFailed),
+                tap(({ error }) => {
+                    const errorContext: ErrorContext = mapToErrorContext(error, true);
+                    switch (errorContext.httpStatus) {
+                        case 401:
+                            break;
+                        case 409:
+                            this.#messagePublisher.publishWarning(errorContext.message);
+                            break;
+                        default:
+                            this.#messagePublisher.publishError(errorContext.message);
+                    }
+                })
+            ),
+        { dispatch: false }
     );
 }

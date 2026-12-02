@@ -39,10 +39,6 @@ export class SchulteilnahmeFacade {
 
     readonly ausgewaehlteKlasse = this.#store.selectSignal(selectAusgewaehlteKlasse);
 
-    public klasseAusgewaehlt(klasse: Klasse): void {
-        this.#store.dispatch(SchulteilnahmeActions.klasseAusgewaehlt({ klasse }));
-    }
-
     public aktuelleSchulteilnahmeVorbereiten(schulkuerzel: string): void {
         this.#store.dispatch(SchulteilnahmeActions.ensureSchulteilnahmeGeladen({ schulkuerzel }));
     }
@@ -59,12 +55,24 @@ export class SchulteilnahmeFacade {
         this.#store.dispatch(SchulteilnahmeActions.klasseAusRouteErmittelt({ klasse }));
     }
 
+    public klasseAusgewaehlt(klasse: Klasse): void {
+        this.#store.dispatch(SchulteilnahmeActions.klasseAusgewaehlt({ klasse }));
+    }
+
     public klasseAnlegenRequested(schulkuerzel: string | undefined): void {
         if (schulkuerzel === undefined) {
             // das sollte nicht auftreten, wenn die Orchestrierung des Kontexts korrekt implementiert ist.
             return;
         }
         this.#store.dispatch(SchulteilnahmeActions.klasseAnlegenRequested({ schulkuerzel }));
+    }
+
+    public klasseUmbenennenRequested(klasse: Klasse): void {
+        this.#store.dispatch(SchulteilnahmeActions.klasseAendernRequested({ klasse }));
+    }
+
+    public klasseLoeschenRequested(klasse: Klasse): void {
+        console.log('jetzt klasseLoeschenRequested mit Klasse ' + klasse.name + ' dispatchen');
     }
 
     public alleKlassenLoeschenRequested(): void {

@@ -15,6 +15,8 @@ export class KlassenListComponent {
     readonly klassen = input.required<Klasse[]>();
     readonly neuLaden = output<void>();
     readonly klasseSelected = output<Klasse>();
+    readonly klasseUmbenennen = output<Klasse>();
+    readonly klasseLoeschen = output<Klasse>();
     readonly klassenlisteHochladen = output<void>();
     readonly klasseAnlegen = output<void>();
     readonly alleKlassenLoeschen = output<void>();

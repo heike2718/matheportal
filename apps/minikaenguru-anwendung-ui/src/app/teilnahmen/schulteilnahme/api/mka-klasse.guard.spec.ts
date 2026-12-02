@@ -24,12 +24,16 @@ describe('mkaKlasseGuard', () => {
             name: 'Fuchsklasse',
             schulkuerzel: 'S1234567',
             uuid: 'abcdef',
+            anzahlKinder: 0,
+            anzahlLoesungszettel: 0,
             version: 0,
         },
         {
             name: 'Tuxklasse',
             schulkuerzel: 'S1234567',
             uuid: '123456',
+            anzahlKinder: 0,
+            anzahlLoesungszettel: 0,
             version: 0,
         },
     ];
@@ -141,6 +145,8 @@ describe('mkaKlasseGuard', () => {
             name: 'Fuchsklasse',
             schulkuerzel: 'S1234567',
             uuid: 'abcdef',
+            anzahlKinder: 0,
+            anzahlLoesungszettel: 0,
             version: 0,
         });
     });
@@ -280,6 +286,8 @@ describe('mkaKlasseGuard', () => {
             name: 'Fuchsklasse',
             schulkuerzel: 'S1234567',
             uuid: 'abcdef',
+            anzahlKinder: 0,
+            anzahlLoesungszettel: 0,
             version: 0,
         });
     });

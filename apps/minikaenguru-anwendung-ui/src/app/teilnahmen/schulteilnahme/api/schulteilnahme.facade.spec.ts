@@ -9,7 +9,7 @@ import {
     selectTeilnahmeLoadState,
 } from '../data/+state/schulteilnahme.selectors';
 import { SchulteilnahmeActions } from '../data/+state/schulteilnahme.actions';
-import { Schulteilnahme } from '../model/schulteilnahme.model';
+import { Klasse, Schulteilnahme } from '../model/schulteilnahme.model';
 
 describe('TeilnahmeFacade', () => {
     const teilnahme: Schulteilnahme = {
@@ -145,6 +145,78 @@ describe('TeilnahmeFacade', () => {
             expect(dispatchSpy).toHaveBeenCalledWith(
                 SchulteilnahmeActions.ensureSchulteilnahmeGeladen({ schulkuerzel })
             );
+        });
+
+        it('should dispatch the correct action on klasseAusRouteErmittelt', () => {
+            const klasse: Klasse = {
+                name: 'Tuxklasse',
+                schulkuerzel: 'S1234567',
+                uuid: 'abcdef',
+                anzahlKinder: 0,
+                anzahlLoesungszettel: 0,
+                version: 0,
+            };
+
+            facade.klasseAusRouteErmittelt(klasse);
+
+            expect(dispatchSpy).toHaveBeenCalledTimes(1);
+            expect(dispatchSpy).toHaveBeenCalledWith(SchulteilnahmeActions.klasseAusRouteErmittelt({ klasse }));
+        });
+
+        it('should dispatch the correct action on klassenLaden', () => {
+            const schulkuerzel = 'S1234567';
+            facade.klassenLaden(schulkuerzel);
+
+            expect(dispatchSpy).toHaveBeenCalledTimes(1);
+            expect(dispatchSpy).toHaveBeenCalledWith(SchulteilnahmeActions.klassenLaden({ schulkuerzel }));
+        });
+
+        it('should dispatch the correct action on klassenNeuLaden', () => {
+            const schulkuerzel = 'S1234567';
+            facade.klassenNeuLaden(schulkuerzel);
+
+            expect(dispatchSpy).toHaveBeenCalledTimes(1);
+            expect(dispatchSpy).toHaveBeenCalledWith(SchulteilnahmeActions.klassenNeuLaden({ schulkuerzel }));
+        });
+
+        it('should dispatch the correct action on klasseAnlegenRequested', () => {
+            const schulkuerzel = 'S1234567';
+            facade.klasseAnlegenRequested(schulkuerzel);
+
+            expect(dispatchSpy).toHaveBeenCalledTimes(1);
+            expect(dispatchSpy).toHaveBeenCalledWith(SchulteilnahmeActions.klasseAnlegenRequested({ schulkuerzel }));
+        });
+
+        it('should dispatch the correct action on klasseAusgewaehlt', () => {
+            const klasse: Klasse = {
+                name: 'Tuxklasse',
+                schulkuerzel: 'S1234567',
+                uuid: 'abcdef',
+                anzahlKinder: 0,
+                anzahlLoesungszettel: 0,
+                version: 0,
+            };
+
+            facade.klasseAusgewaehlt(klasse);
+
+            expect(dispatchSpy).toHaveBeenCalledTimes(1);
+            expect(dispatchSpy).toHaveBeenCalledWith(SchulteilnahmeActions.klasseAusgewaehlt({ klasse }));
+        });
+
+        it('should dispatch the correct action on klasseUmbenennenRequested', () => {
+            const klasse: Klasse = {
+                name: 'Tuxklasse',
+                schulkuerzel: 'S1234567',
+                uuid: 'abcdef',
+                anzahlKinder: 0,
+                anzahlLoesungszettel: 0,
+                version: 0,
+            };
+
+            facade.klasseUmbenennenRequested(klasse);
+
+            expect(dispatchSpy).toHaveBeenCalledTimes(1);
+            expect(dispatchSpy).toHaveBeenCalledWith(SchulteilnahmeActions.klasseAendernRequested({ klasse }));
         });
     });
 });

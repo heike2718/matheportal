@@ -11,15 +11,21 @@ describe('KlassenListComponent', () => {
             uuid: 'K-1',
             schulkuerzel: 'S-1',
             name: '1a',
+            anzahlKinder: 0,
+            anzahlLoesungszettel: 0,
             version: 0,
         },
         {
             uuid: 'K-2',
             schulkuerzel: 'S-1',
             name: '2b',
+            anzahlKinder: 0,
+            anzahlLoesungszettel: 0,
             version: 0,
         },
     ];
+
+    const cardOutputs = ['klasseSelected', 'klasseUmbenennen', 'klasseLoeschen'] as const;
 
     let component: KlassenListComponent;
     let fixture: ComponentFixture<KlassenListComponent>;
@@ -73,21 +79,31 @@ describe('KlassenListComponent', () => {
 
         neuLadenButtonDe.nativeElement.click();
 
-        expect(emitSpy).toHaveBeenCalledTimes(1);
+        expect(emitSpy).toHaveBeenCalledExactlyOnceWith();
     });
 
-    it('should emit the selected klasse for each card', () => {
-        const emitSpy = vi.spyOn(component.klasseSelected, 'emit');
+    it.each(cardOutputs)('should forward only %s with the klasse of each card', output => {
+        const spies = {
+            klasseSelected: vi.spyOn(component.klasseSelected, 'emit'),
+            klasseUmbenennen: vi.spyOn(component.klasseUmbenennen, 'emit'),
+            klasseLoeschen: vi.spyOn(component.klasseLoeschen, 'emit'),
+        };
         const cardsDe = getKlasseCards();
 
         expect(cardsDe).toHaveLength(2);
 
-        ngMocks.output(cardsDe[0], 'klasseSelected').emit(klassen[0]);
-        ngMocks.output(cardsDe[1], 'klasseSelected').emit(klassen[1]);
+        ngMocks.output(cardsDe[0], output).emit(klassen[0]);
+        ngMocks.output(cardsDe[1], output).emit(klassen[1]);
 
-        expect(emitSpy).toHaveBeenCalledTimes(2);
-        expect(emitSpy).toHaveBeenNthCalledWith(1, klassen[0]);
-        expect(emitSpy).toHaveBeenNthCalledWith(2, klassen[1]);
+        expect(spies[output]).toHaveBeenCalledTimes(2);
+        expect(spies[output]).toHaveBeenNthCalledWith(1, klassen[0]);
+        expect(spies[output]).toHaveBeenNthCalledWith(2, klassen[1]);
+
+        for (const otherOutput of cardOutputs) {
+            if (otherOutput !== output) {
+                expect(spies[otherOutput]).not.toHaveBeenCalled();
+            }
+        }
     });
 
     it('should emit klassenlisteHochladen when the upload button is clicked', () => {
@@ -126,10 +142,13 @@ describe('KlassenListComponent', () => {
         expect(emitSpy).toHaveBeenCalledExactlyOnceWith();
     });
 
-    it('should update the count and cards when klassen change', () => {
+    it.each(cardOutputs)('should update the count and cards and forward %s with the updated klasse', output => {
         const updatedKlasse: Klasse = {
             ...klassen[1],
             name: '2c',
+            anzahlKinder: 12,
+            anzahlLoesungszettel: 8,
+            version: 1,
         };
 
         fixture.componentRef.setInput('klassen', [updatedKlasse]);
@@ -143,9 +162,9 @@ describe('KlassenListComponent', () => {
         expect(cardsDe).toHaveLength(1);
         expect(ngMocks.input(cardsDe[0], 'klasse')).toEqual(updatedKlasse);
 
-        const emitSpy = vi.spyOn(component.klasseSelected, 'emit');
+        const emitSpy = vi.spyOn(component[output], 'emit');
 
-        ngMocks.output(cardsDe[0], 'klasseSelected').emit(updatedKlasse);
+        ngMocks.output(cardsDe[0], output).emit(updatedKlasse);
 
         expect(emitSpy).toHaveBeenCalledExactlyOnceWith(updatedKlasse);
     });
@@ -164,6 +183,17 @@ describe('KlassenListComponent', () => {
 
             const deleteButtonDe = fixture.debugElement.query(By.css('[data-testid="btn-klassen-loeschen"]'));
             expect(deleteButtonDe).toBeFalsy();
+        });
+
+        it('should still allow reloading the list', () => {
+            const emitSpy = vi.spyOn(component.neuLaden, 'emit');
+            const buttonDe = fixture.debugElement.query(By.css('.mka-klassen-list__reload'));
+
+            expect(buttonDe).toBeTruthy();
+
+            buttonDe.nativeElement.click();
+
+            expect(emitSpy).toHaveBeenCalledExactlyOnceWith();
         });
 
         it('should still allow uploading a list and creating a klasse', () => {

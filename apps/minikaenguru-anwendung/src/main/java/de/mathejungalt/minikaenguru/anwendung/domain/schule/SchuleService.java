@@ -42,6 +42,7 @@ import de.mathejungalt.minikaenguru.anwendung.infrastructure.authorization.Autho
 import de.mathejungalt.minikaenguru.anwendung.infrastructure.authorization.KuerzelZugriff;
 import de.mathejungalt.minikaenguru.anwendung.infrastructure.authprovider.AuthproviderHttpException;
 import de.mathejungalt.minikaenguru.anwendung.infrastructure.authprovider.AuthproviderRestClient;
+import de.mathejungalt.minikaenguru.anwendung.infrastructure.persistence.dao.CountDao;
 import de.mathejungalt.minikaenguru.anwendung.infrastructure.persistence.dao.KlasseDao;
 import de.mathejungalt.minikaenguru.anwendung.infrastructure.persistence.dao.SchulkollegiumDao;
 import de.mathejungalt.minikaenguru.anwendung.infrastructure.persistence.dao.VertragAuftragsdatenverarbeitungDao;
@@ -85,6 +86,9 @@ public final class SchuleService {
 
     @Inject
     KlasseDao klasseDao;
+
+    @Inject
+    CountDao countDao;
 
     @Inject
     VertragAuftragsdatenverarbeitungDao vertragAuftragsdatenverarbeitungDao;
@@ -321,9 +325,9 @@ public final class SchuleService {
             entity.setUpdatedBy(securityIdentity.getPrincipal().getName());
             entity.setName(klasseRequest.getName());
 
-            klasseDao.updateKlasse(entity);
+            final KlasseEntity geaenderteKlasse = klasseDao.updateKlasse(entity);
 
-            return this.mapFromDb(entity);
+            return this.mapFromDb(geaenderteKlasse);
 
         } catch (RuntimeException e) {
             if (this.isConstraintViolationExceptionWithUKName(e, KlasseEntity.UK_NAME_KLASSEN)) {
@@ -339,7 +343,7 @@ public final class SchuleService {
      * Löscht die gegebene Klasse
      *
      * @param schuleId String
-     * @param klasseId Strin
+     * @param klasseId String
      */
     @KuerzelZugriff("schule: klasse löschen")
     public void klasseLoeschen(@AuthorizationKey final String schuleId, final String klasseId) {
@@ -347,10 +351,16 @@ public final class SchuleService {
     }
 
     private Klasse mapFromDb(final KlasseEntity entity) {
+
+        final int anzahlKinder = countDao.getAnzahlKinderInKlasse(entity.getUuid());
+        final int anzahlLoesungszettel = countDao.getAnzahlLoesungszettelInKlasse(entity.getUuid());
+
         return new Klasse()
-                .version(entity.getVersion())
                 .name(entity.getName())
                 .schulkuerzel(entity.getSchulkuerzel())
+                .version(entity.getVersion())
+                .anzahlKinder(anzahlKinder)
+                .anzahlLoesungszettel(anzahlLoesungszettel)
                 .uuid(entity.getUuid());
     }
 

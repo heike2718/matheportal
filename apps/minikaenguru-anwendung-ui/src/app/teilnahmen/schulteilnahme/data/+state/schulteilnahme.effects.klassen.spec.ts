@@ -115,6 +115,8 @@ describe('SchulteilnahmeEffects: Klassen', () => {
             name: 'Tuxklasse',
             schulkuerzel: 'S1234567',
             uuid: 'aaaaaa',
+            anzahlKinder: 0,
+            anzahlLoesungszettel: 0,
             version: 0,
         };
 
@@ -122,6 +124,8 @@ describe('SchulteilnahmeEffects: Klassen', () => {
             name: 'Fuchsklasse',
             schulkuerzel: 'S1234567',
             uuid: 'bbbbbb',
+            anzahlKinder: 0,
+            anzahlLoesungszettel: 0,
             version: 0,
         };
 
@@ -129,6 +133,8 @@ describe('SchulteilnahmeEffects: Klassen', () => {
             name: 'Elsterklasse',
             schulkuerzel: '7654321S',
             uuid: '999999',
+            anzahlKinder: 0,
+            anzahlLoesungszettel: 0,
             version: 0,
         };
 
@@ -261,6 +267,8 @@ describe('SchulteilnahmeEffects: Klassen', () => {
             name: 'Tuxklasse',
             schulkuerzel: 'S1234567',
             uuid: 'aaaaaa',
+            anzahlKinder: 0,
+            anzahlLoesungszettel: 0,
             version: 0,
         };
 
@@ -268,6 +276,8 @@ describe('SchulteilnahmeEffects: Klassen', () => {
             name: 'Fuchsklasse',
             schulkuerzel: 'S1234567',
             uuid: 'bbbbbb',
+            anzahlKinder: 0,
+            anzahlLoesungszettel: 0,
             version: 0,
         };
 
@@ -275,6 +285,8 @@ describe('SchulteilnahmeEffects: Klassen', () => {
             name: 'Elsterklasse',
             schulkuerzel: '7654321S',
             uuid: '999999',
+            anzahlKinder: 0,
+            anzahlLoesungszettel: 0,
             version: 0,
         };
 

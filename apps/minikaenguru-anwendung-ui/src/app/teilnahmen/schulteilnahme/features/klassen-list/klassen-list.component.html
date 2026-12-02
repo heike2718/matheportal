@@ -14,7 +14,11 @@
 
     <div class="mka-klassen-list__results">
         @for (klasse of klassen(); track klasse.uuid) {
-            <mka-klasse-card [klasse]="klasse" (klasseSelected)="klasseSelected.emit(klasse)" />
+            <mka-klasse-card
+                [klasse]="klasse"
+                (klasseSelected)="klasseSelected.emit(klasse)"
+                (klasseUmbenennen)="klasseUmbenennen.emit(klasse)"
+                (klasseLoeschen)="klasseLoeschen.emit(klasse)" />
         }
     </div>
 

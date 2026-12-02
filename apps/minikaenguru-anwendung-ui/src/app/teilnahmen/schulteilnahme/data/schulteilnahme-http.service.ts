@@ -83,4 +83,21 @@ export class SchulteilnahmeHttpService {
             withCredentials: true,
         });
     }
+
+    /**
+     * Ändert die Klasse (benennt sie um)
+     * @param schulkuerzel string
+     * @param klasseId string
+     * @param klasseRequest KlasseRequest
+     * @returns Observable - die geänderte Klasse
+     */
+    public klasseAendern(schulkuerzel: string, klasseId: string, klasseRequest: KlasseRequest): Observable<Klasse> {
+        const pathTemplate: keyof paths = '/api/schulen/{schuleId}/klassen/{klasseId}';
+        const path = pathTemplate.replace('{schuleId}', schulkuerzel).replace('{klasseId}', klasseId);
+
+        return this.#httpClient.put<Klasse>(this.#config.apiUrl + path, klasseRequest, {
+            context: new HttpContext().set(ERROR_MESSAGE_HANDLED_LOCALLY, true),
+            withCredentials: true,
+        });
+    }
 }

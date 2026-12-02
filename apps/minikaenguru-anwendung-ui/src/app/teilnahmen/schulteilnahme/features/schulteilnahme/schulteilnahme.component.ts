@@ -33,6 +33,14 @@ export class SchulteilnahmeComponent {
         this.#schulteilnahmeFacade.klasseAusgewaehlt(klasse);
     }
 
+    onKlasseUmbenennen(klasse: Klasse): void {
+        this.#schulteilnahmeFacade.klasseUmbenennenRequested(klasse);
+    }
+
+    onKlasseLoeschen(klasse: Klasse): void {
+        this.#schulteilnahmeFacade.klasseLoeschenRequested(klasse);
+    }
+
     onKlasseAnlegen(): void {
         this.#schulteilnahmeFacade.klasseAnlegenRequested(this.teilnahme()?.schule.kuerzel);
     }

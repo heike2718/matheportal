@@ -47,6 +47,8 @@ describe('SchulteilnahmeComponent', () => {
             uuid: 'K-1',
             schulkuerzel: 'S1234567',
             name: '1a',
+            anzahlKinder: 0,
+            anzahlLoesungszettel: 0,
             version: 0,
         },
     ];
@@ -67,6 +69,8 @@ describe('SchulteilnahmeComponent', () => {
         klassenNeuLaden: ReturnType<typeof vi.fn>;
         klasseAusgewaehlt: ReturnType<typeof vi.fn>;
         klasseAnlegenRequested: ReturnType<typeof vi.fn>;
+        klasseUmbenennenRequested: ReturnType<typeof vi.fn>;
+        klasseLoeschenRequested: ReturnType<typeof vi.fn>;
         alleKlassenLoeschenRequested: ReturnType<typeof vi.fn>;
     };
 
@@ -116,6 +120,8 @@ describe('SchulteilnahmeComponent', () => {
             klassenNeuLaden: vi.fn(),
             klasseAusgewaehlt: vi.fn(),
             klasseAnlegenRequested: vi.fn(),
+            klasseUmbenennenRequested: vi.fn(),
+            klasseLoeschenRequested: vi.fn(),
             alleKlassenLoeschenRequested: vi.fn(),
         };
 
@@ -231,6 +237,8 @@ describe('SchulteilnahmeComponent', () => {
                 uuid: 'K-2',
                 schulkuerzel: 'S1234567',
                 name: '2b',
+                anzahlKinder: 0,
+                anzahlLoesungszettel: 0,
                 version: 0,
             },
         ];
@@ -308,7 +316,25 @@ describe('SchulteilnahmeComponent', () => {
     it('should call klasseAusgewaehlt when the KlassenListComponent emits klasseSelected', () => {
         ngMocks.output(getKlassenList(), 'klasseSelected').emit(klassen[0]);
 
+        expect(schulteilnahmeFacadeMock.klasseUmbenennenRequested).not.toHaveBeenCalled();
         expect(schulteilnahmeFacadeMock.klasseAusgewaehlt).toHaveBeenCalledExactlyOnceWith(klassen[0]);
+        expect(schulteilnahmeFacadeMock.klasseLoeschenRequested).not.toHaveBeenCalled();
+    });
+
+    it('should call klasseUmbenennenRequested when the KlassenListComponent emits klasseUmbenennen', () => {
+        ngMocks.output(getKlassenList(), 'klasseUmbenennen').emit(klassen[0]);
+
+        expect(schulteilnahmeFacadeMock.klasseUmbenennenRequested).toHaveBeenCalledExactlyOnceWith(klassen[0]);
+        expect(schulteilnahmeFacadeMock.klasseAusgewaehlt).not.toHaveBeenCalled();
+        expect(schulteilnahmeFacadeMock.klasseLoeschenRequested).not.toHaveBeenCalled();
+    });
+
+    it('should call klasseLoeschenRequested when the KlassenListComponent emits klasseLoeschen', () => {
+        ngMocks.output(getKlassenList(), 'klasseLoeschen').emit(klassen[0]);
+
+        expect(schulteilnahmeFacadeMock.klasseUmbenennenRequested).not.toHaveBeenCalled();
+        expect(schulteilnahmeFacadeMock.klasseAusgewaehlt).not.toHaveBeenCalled();
+        expect(schulteilnahmeFacadeMock.klasseLoeschenRequested).toHaveBeenCalledExactlyOnceWith(klassen[0]);
     });
 
     it('should call klassenNeuLaden when the KlassenListComponent emits neuLaden', () => {

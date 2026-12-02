@@ -37,12 +37,22 @@ import lombok.ToString;
                 name = KindEntity.COUNT_BY_TEILNAHMEKUERZEL,
                 query = "select count(k) from KindEntity k where k.teilnahmekuerzel = :teilnahmekuerzel"),
         @NamedQuery(
+                name = KindEntity.COUNT_KINDER_BY_KLASSE_ID,
+                query = "select count(k) from KindEntity k where k.klasseId = :klasseId"),
+        @NamedQuery(
+                name = KindEntity.COUNT_LOESUNGSZETTEL_BY_KLASSE_ID,
+                query = "select count(k) from KindEntity k where k.klasseId = :klasseId and k.loesungszettelId is not null"),
+        @NamedQuery(
                 name = KindEntity.FIND_KINDER_BY_KLASSE_ID,
                 query = "select k from KindEntity k where k.klasseId = :klasseId order by k.vorname, k.nachname") })
 @SuppressWarnings("CPD-START")
 public class KindEntity {
 
     public static final String COUNT_BY_TEILNAHMEKUERZEL = "KindEntity.COUNT_BY_TEILNAHMEKUERZEL";
+
+    public static final String COUNT_KINDER_BY_KLASSE_ID = "KindEntity.COUNT_KINDER_BY_KLASSE_ID";
+
+    public static final String COUNT_LOESUNGSZETTEL_BY_KLASSE_ID = "KindEntity.COUNT_LOESUNGSZETTEL_BY_KLASSE_ID";
 
     public static final String FIND_KINDER_BY_KLASSE_ID = "KindEntity.FIND_KINDER_BY_KLASSE_ID";
 

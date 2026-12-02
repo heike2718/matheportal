@@ -65,12 +65,16 @@ describe('Schulteilnahme: Klasse anlegen integration', () => {
                 uuid: 'K-1',
                 schulkuerzel,
                 name: 'Fuchsklasse',
+                anzahlKinder: 0,
+                anzahlLoesungszettel: 0,
                 version: 0,
             },
             {
                 uuid: 'K-2',
                 schulkuerzel,
                 name: 'Tuxklasse',
+                anzahlKinder: 0,
+                anzahlLoesungszettel: 0,
                 version: 0,
             },
         ];
@@ -79,6 +83,8 @@ describe('Schulteilnahme: Klasse anlegen integration', () => {
             uuid: 'K-3',
             schulkuerzel,
             name: 'Luchsklasse',
+            anzahlKinder: 0,
+            anzahlLoesungszettel: 0,
             version: 0,
         };
 
@@ -168,7 +174,10 @@ describe('Schulteilnahme: Klasse anlegen integration', () => {
                 url: `${apiUrl}/api/schulen/${schulkuerzel}/klassen`,
             });
 
-            expect(request.request.body).toEqual({ name: 'Luchsklasse', version: 0 });
+            expect(request.request.body).toEqual({
+                name: 'Luchsklasse',
+                version: 0,
+            });
             expect(request.request.withCredentials).toBe(true);
             expect(request.request.context.get(ERROR_MESSAGE_HANDLED_LOCALLY)).toBe(true);
 

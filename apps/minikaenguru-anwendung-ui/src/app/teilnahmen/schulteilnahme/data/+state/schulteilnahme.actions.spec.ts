@@ -8,6 +8,8 @@ describe('SchulteilnahmeActions', () => {
         name: 'Tuxklasse',
         schulkuerzel: 'S1234567',
         uuid: 'abcdef',
+        anzahlKinder: 0,
+        anzahlLoesungszettel: 0,
         version: 0,
     };
 
@@ -208,6 +210,8 @@ describe('SchulteilnahmeActions', () => {
                     name: 'Tuxklasse',
                     schulkuerzel: 'S1234567',
                     uuid: 'abcdef',
+                    anzahlKinder: 0,
+                    anzahlLoesungszettel: 0,
                     version: 0,
                 },
             ],

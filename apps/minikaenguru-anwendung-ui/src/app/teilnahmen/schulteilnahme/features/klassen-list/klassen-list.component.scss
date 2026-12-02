@@ -8,6 +8,12 @@
 .mka-klassen-list {
     @include mp-theme.mp-search-list(minikaenguru);
 
+    // Fachliche Übersichtskarten nutzen dieselbe Breite wie die Aktionsleiste.
+    &__result-summary,
+    &__results {
+        max-width: none;
+    }
+
     &__actions {
         @include mp-theme.mp-action-group;
     }

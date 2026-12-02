@@ -24,6 +24,7 @@ export function setupSchulteilnahmeEffectsTest() {
         loadAnmeldendePerson: vi.fn(),
         loadKlassen: vi.fn(),
         klasseAnlegen: vi.fn(),
+        klasseAendern: vi.fn(),
     };
 
     const messagePublisherMock = {

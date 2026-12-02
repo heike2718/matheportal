@@ -1,9 +1,57 @@
-<button type="button" class="mka-klasse-card" (click)="klasseSelected.emit(klasse())">
-    <span class="mka-klasse-card__content">
-        <span class="mka-klasse-card__name">
+<article class="mka-klasse-card" [attr.aria-label]="'Klasse ' + klasse().name">
+    <header class="mka-klasse-card__header">
+        <h3 class="mka-klasse-card__name" data-testid="klassenname">
             {{ klasse().name }}
-        </span>
-    </span>
+        </h3>
 
-    <span class="mka-klasse-card__arrow" aria-hidden="true"> › </span>
-</button>
+        <p class="mka-klasse-card__summary">
+            <span data-testid="anzahl-kinder">
+                {{ klasse().anzahlKinder }} {{ klasse().anzahlKinder === 1 ? 'Kind' : 'Kinder' }}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span data-testid="anzahl-loesungszettel"> {{ klasse().anzahlLoesungszettel }} Lösungszettel </span>
+        </p>
+    </header>
+
+    <div class="mka-klasse-card__status" [class.mka-klasse-card__status--complete]="alleLoesungszettelErfasst()">
+        <div class="mka-klasse-card__progress" aria-hidden="true">
+            <div class="mka-klasse-card__progress-fill" [style.width.%]="fortschrittProzent()"></div>
+        </div>
+
+        <p class="mka-klasse-card__status-text" data-testid="loesungszettel-status">
+            @if (alleLoesungszettelErfasst()) {
+                <mat-icon class="mka-klasse-card__status-icon" aria-hidden="true"> check_circle </mat-icon>
+            }
+            <span>{{ statusText() }}</span>
+        </p>
+    </div>
+
+    <div class="mka-klasse-card__actions">
+        <button
+            type="button"
+            class="mka-klasse-card__action"
+            data-testid="btn-kinder-verwalten"
+            (click)="klasseSelected.emit(klasse())">
+            <mat-icon class="mka-klasse-card__action-icon" aria-hidden="true">group</mat-icon>
+            <span>Kinder verwalten</span>
+        </button>
+
+        <button
+            type="button"
+            class="mka-klasse-card__action"
+            data-testid="btn-klasse-umbenennen"
+            (click)="klasseUmbenennen.emit(klasse())">
+            <mat-icon class="mka-klasse-card__action-icon" aria-hidden="true">edit</mat-icon>
+            <span>Umbenennen</span>
+        </button>
+
+        <button
+            type="button"
+            class="mka-klasse-card__action mka-klasse-card__action--danger"
+            data-testid="btn-klasse-loeschen"
+            (click)="klasseLoeschen.emit(klasse())">
+            <mat-icon class="mka-klasse-card__action-icon" aria-hidden="true">delete_outline</mat-icon>
+            <span>Löschen</span>
+        </button>
+    </div>
+</article>
