@@ -221,6 +221,7 @@ export class SchulteilnahmeEffects {
                         schulkuerzel,
                         name: '',
                         submitButtonLabel: 'anlegen',
+                        version: 0,
                     } satisfies KlasseDialogData,
                 });
 
@@ -229,7 +230,7 @@ export class SchulteilnahmeEffects {
                     map(result =>
                         SchulteilnahmeActions.klasseAnlegen({
                             schulkuerzel: result.schulkuerzel,
-                            klasseRequest: { name: result.name } satisfies KlasseRequest,
+                            klasseRequest: { name: result.name, version: 0 } satisfies KlasseRequest,
                         })
                     )
                 );
@@ -277,6 +278,7 @@ export class SchulteilnahmeEffects {
                         schulkuerzel: klasse.schulkuerzel,
                         name: klasse.name,
                         submitButtonLabel: 'ändern',
+                        version: klasse.version,
                     } satisfies KlasseDialogData,
                 });
 
@@ -286,7 +288,7 @@ export class SchulteilnahmeEffects {
                         SchulteilnahmeActions.klasseAendern({
                             schulkuerzel: result.schulkuerzel,
                             klasseId: klasse.uuid,
-                            klasseRequest: { name: result.name } satisfies KlasseRequest,
+                            klasseRequest: { name: result.name, version: klasse.version } satisfies KlasseRequest,
                         })
                     )
                 );

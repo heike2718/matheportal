@@ -43,11 +43,13 @@ export function createSchulteilnahmeTestdaten() {
             name: 'Fuchsklasse',
             schulkuerzel: 'S1234567',
             uuid: 'abcdef',
+            version: 0,
         },
         {
             name: 'Tuxklasse',
             schulkuerzel: 'S1234567',
             uuid: '123456',
+            version: 0,
         },
     ];
 
@@ -56,6 +58,7 @@ export function createSchulteilnahmeTestdaten() {
             name: 'Kastanienklasse',
             schulkuerzel: '7654321S',
             uuid: '987654',
+            version: 0,
         },
     ];
 
@@ -63,18 +66,21 @@ export function createSchulteilnahmeTestdaten() {
         name: 'Luchsklasse',
         schulkuerzel: 'S1234567',
         uuid: 'eeeeee',
+        version: 0,
     };
 
     const klasseAndereSchule: Klasse = {
         name: 'Lindenklasse',
         schulkuerzel: '7654321S',
         uuid: 'ffffff',
+        version: 0,
     };
 
     const geaenderteKlasse: Klasse = {
         name: 'Eichhörnchenklasse',
         schulkuerzel: 'S1234567',
         uuid: '123456',
+        version: 0,
     };
 
     const fehler = {

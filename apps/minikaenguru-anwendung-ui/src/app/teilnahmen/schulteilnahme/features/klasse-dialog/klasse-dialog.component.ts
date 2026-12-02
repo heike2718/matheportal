@@ -50,11 +50,13 @@ export class KlasseDialogComponent {
 
         const payload: KlasseRequest = {
             ...this.form.getRawValue(),
+            version: this.data.version,
         };
 
         const dialogResult: KlasseDialogResult = {
             schulkuerzel: this.data.schulkuerzel,
             name: payload.name,
+            version: this.data.version,
         };
 
         this.dialogRef.close(dialogResult);

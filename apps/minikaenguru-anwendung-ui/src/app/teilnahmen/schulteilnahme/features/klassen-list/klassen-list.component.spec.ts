@@ -11,11 +11,13 @@ describe('KlassenListComponent', () => {
             uuid: 'K-1',
             schulkuerzel: 'S-1',
             name: '1a',
+            version: 0,
         },
         {
             uuid: 'K-2',
             schulkuerzel: 'S-1',
             name: '2b',
+            version: 0,
         },
     ];
 

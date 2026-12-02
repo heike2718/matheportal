@@ -40,6 +40,7 @@ describe('SchulteilnahmeHttpService', () => {
             name: 'Fuchsklasse',
             schulkuerzel: 'S1234567',
             uuid: 'abcdef',
+            version: 0,
         },
     ];
 
@@ -215,6 +216,7 @@ describe('SchulteilnahmeHttpService', () => {
         const schulkuerzel = 'S1234567';
         const klasseRequest: KlasseRequest = {
             name: 'Fuchsklasse',
+            version: 0,
         };
 
         const apiUrl = 'https://example.test';

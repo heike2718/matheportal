@@ -1033,6 +1033,7 @@ components:
                 - uuid
                 - schulkuerzel
                 - name
+                - version
             properties:
                 uuid:
                     type: string
@@ -1048,6 +1049,8 @@ components:
                     type: string
                     pattern: '^[\p{sc=Latin}\p{M}\p{N}\p{P}\p{S}\p{Zs}]*$'
                     maxLength: 55
+                version:
+                    type: integer
         Klassenstufe:
             type: string
             enum:
@@ -1063,11 +1066,14 @@ components:
             type: object
             required:
                 - name
+                - version
             properties:
                 name:
                     type: string
                     pattern: '^[\p{sc=Latin}\p{M}\p{N}\p{P}\p{S}\p{Zs}]*$'
                     maxLength: 55
+                version:
+                    type: integer
         Land:
             type: object
             required:

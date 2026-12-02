@@ -17,6 +17,7 @@ describe('SchulteilnahmeEffects: klasse anlegen, ändern, loschen', () => {
 
     const klasseRequest: KlasseRequest = {
         name: 'Fuchsklasse',
+        version: 0,
     };
 
     beforeEach(() => {
@@ -27,6 +28,7 @@ describe('SchulteilnahmeEffects: klasse anlegen, ändern, loschen', () => {
         const result: KlasseDialogResult = {
             schulkuerzel,
             name: 'Fuchsklasse',
+            version: 0,
         };
 
         it('should map to klasseAnlegen when dialog closed with result', async () => {
@@ -48,6 +50,7 @@ describe('SchulteilnahmeEffects: klasse anlegen, ändern, loschen', () => {
                         schulkuerzel: 'S1234567',
                         name: '',
                         submitButtonLabel: 'anlegen',
+                        version: 0,
                     } satisfies KlasseDialogData,
                 })
             );
@@ -80,6 +83,7 @@ describe('SchulteilnahmeEffects: klasse anlegen, ändern, loschen', () => {
                             schulkuerzel: 'S1234567',
                             name: '',
                             submitButtonLabel: 'anlegen',
+                            version: 0,
                         } satisfies KlasseDialogData,
                     })
                 );
@@ -102,6 +106,7 @@ describe('SchulteilnahmeEffects: klasse anlegen, ändern, loschen', () => {
                             schulkuerzel: '7654321S',
                             name: '',
                             submitButtonLabel: 'anlegen',
+                            version: 0,
                         } satisfies KlasseDialogData,
                     })
                 );
@@ -144,6 +149,7 @@ describe('SchulteilnahmeEffects: klasse anlegen, ändern, loschen', () => {
 
         const klasseRequest2: KlasseRequest = {
             name: klasseAndereSchule.name,
+            version: 0,
         };
 
         it('should call the httpService and map to klasseAngelegt', async () => {
@@ -335,6 +341,7 @@ describe('SchulteilnahmeEffects: klasse anlegen, ändern, loschen', () => {
         const result: KlasseDialogResult = {
             schulkuerzel,
             name: 'Fuchsklasse',
+            version: 0,
         };
 
         it('should map to klasseAendern when dialog closed with result', async () => {
@@ -358,6 +365,7 @@ describe('SchulteilnahmeEffects: klasse anlegen, ändern, loschen', () => {
                         schulkuerzel: 'S1234567',
                         name: 'Fuchsklasse',
                         submitButtonLabel: 'ändern',
+                        version: 0,
                     } satisfies KlasseDialogData,
                 })
             );
@@ -390,6 +398,7 @@ describe('SchulteilnahmeEffects: klasse anlegen, ändern, loschen', () => {
                             schulkuerzel: 'S1234567',
                             name: 'Fuchsklasse',
                             submitButtonLabel: 'ändern',
+                            version: 0,
                         } satisfies KlasseDialogData,
                     })
                 );
@@ -414,6 +423,7 @@ describe('SchulteilnahmeEffects: klasse anlegen, ändern, loschen', () => {
                             schulkuerzel: '7654321S',
                             name: 'Kastanienklasse',
                             submitButtonLabel: 'ändern',
+                            version: 0,
                         } satisfies KlasseDialogData,
                     })
                 );

@@ -47,6 +47,7 @@ describe('SchulteilnahmeComponent', () => {
             uuid: 'K-1',
             schulkuerzel: 'S1234567',
             name: '1a',
+            version: 0,
         },
     ];
 
@@ -228,6 +229,7 @@ describe('SchulteilnahmeComponent', () => {
                 uuid: 'K-2',
                 schulkuerzel: 'S1234567',
                 name: '2b',
+                version: 0,
             },
         ];
 

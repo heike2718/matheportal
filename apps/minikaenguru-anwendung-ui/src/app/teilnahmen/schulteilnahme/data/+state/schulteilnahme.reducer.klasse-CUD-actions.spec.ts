@@ -75,16 +75,19 @@ describe('schulteilnahmeReducer Create Update Delete', () => {
                         name: 'Fuchsklasse',
                         schulkuerzel: 'S1234567',
                         uuid: 'abcdef',
+                        version: 0,
                     },
                     {
                         name: 'Tuxklasse',
                         schulkuerzel: 'S1234567',
                         uuid: '123456',
+                        version: 0,
                     },
                     {
                         name: 'Luchsklasse',
                         schulkuerzel: 'S1234567',
                         uuid: 'eeeeee',
+                        version: 0,
                     },
                 ],
                 klassenLoadState: 'loaded',
@@ -138,11 +141,13 @@ describe('schulteilnahmeReducer Create Update Delete', () => {
                         name: 'Fuchsklasse',
                         schulkuerzel: 'S1234567',
                         uuid: 'abcdef',
+                        version: 0,
                     },
                     {
                         name: 'Tuxklasse',
                         schulkuerzel: 'S1234567',
                         uuid: '123456',
+                        version: 0,
                     },
                 ],
                 klassenLoadState: 'loaded',
@@ -296,11 +301,13 @@ describe('schulteilnahmeReducer Create Update Delete', () => {
                         name: 'Fuchsklasse',
                         schulkuerzel: 'S1234567',
                         uuid: 'abcdef',
+                        version: 0,
                     },
                     {
                         name: 'Eichhörnchenklasse',
                         schulkuerzel: 'S1234567',
                         uuid: '123456',
+                        version: 0,
                     },
                 ],
                 klassenLoadState: 'loaded',
@@ -308,6 +315,7 @@ describe('schulteilnahmeReducer Create Update Delete', () => {
                     name: 'Eichhörnchenklasse',
                     schulkuerzel: 'S1234567',
                     uuid: '123456',
+                    version: 0,
                 },
             });
         });
@@ -358,11 +366,13 @@ describe('schulteilnahmeReducer Create Update Delete', () => {
                         name: 'Fuchsklasse',
                         schulkuerzel: 'S1234567',
                         uuid: 'abcdef',
+                        version: 0,
                     },
                     {
                         name: 'Tuxklasse',
                         schulkuerzel: 'S1234567',
                         uuid: '123456',
+                        version: 0,
                     },
                 ],
                 klassenLoadState: 'loaded',
@@ -370,6 +380,7 @@ describe('schulteilnahmeReducer Create Update Delete', () => {
                     name: 'Tuxklasse',
                     schulkuerzel: 'S1234567',
                     uuid: '123456',
+                    version: 0,
                 },
             });
         });

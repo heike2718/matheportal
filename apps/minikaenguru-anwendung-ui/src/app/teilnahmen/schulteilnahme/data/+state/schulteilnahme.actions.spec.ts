@@ -8,6 +8,7 @@ describe('SchulteilnahmeActions', () => {
         name: 'Tuxklasse',
         schulkuerzel: 'S1234567',
         uuid: 'abcdef',
+        version: 0,
     };
 
     const schule: Schule = {
@@ -207,6 +208,7 @@ describe('SchulteilnahmeActions', () => {
                     name: 'Tuxklasse',
                     schulkuerzel: 'S1234567',
                     uuid: 'abcdef',
+                    version: 0,
                 },
             ],
         });
@@ -253,6 +255,7 @@ describe('SchulteilnahmeActions', () => {
     it('should create the klasseAnlegen action', () => {
         const klasseRequest: KlasseRequest = {
             name: 'Luchsklasse',
+            version: 0,
         };
 
         const action = SchulteilnahmeActions.klasseAnlegen({ schulkuerzel: 'S1234567', klasseRequest });
@@ -262,6 +265,7 @@ describe('SchulteilnahmeActions', () => {
             schulkuerzel: 'S1234567',
             klasseRequest: {
                 name: 'Luchsklasse',
+                version: 0,
             },
         });
     });
@@ -298,6 +302,7 @@ describe('SchulteilnahmeActions', () => {
     it('should create the klasseAendern action', () => {
         const klasseRequest: KlasseRequest = {
             name: 'Luchsklasse',
+            version: 0,
         };
 
         const action = SchulteilnahmeActions.klasseAendern({
@@ -312,6 +317,7 @@ describe('SchulteilnahmeActions', () => {
             klasseId: 'abcdef',
             klasseRequest: {
                 name: 'Luchsklasse',
+                version: 0,
             },
         });
     });

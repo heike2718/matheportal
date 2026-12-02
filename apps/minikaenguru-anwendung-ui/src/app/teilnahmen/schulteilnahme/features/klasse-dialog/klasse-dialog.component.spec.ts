@@ -12,6 +12,7 @@ describe('KlasseDialogComponent', () => {
         schulkuerzel: 'S1234567',
         name: 'Fuchsklasse',
         submitButtonLabel: 'hallihallo',
+        version: 0,
     };
 
     const dialogRefMock = {
@@ -83,6 +84,7 @@ describe('KlasseDialogComponent', () => {
         expect(dialogRefMock.close).toHaveBeenCalledWith({
             schulkuerzel: 'S1234567',
             name: 'Tuxklasse',
+            version: 0,
         });
     });
 

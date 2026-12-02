@@ -8,6 +8,7 @@ describe('KlasseCardComponent', () => {
         uuid: 'K-1',
         schulkuerzel: 'S-1',
         name: '1a',
+        version: 0,
     };
 
     let component: KlasseCardComponent;

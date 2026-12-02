@@ -111,18 +111,21 @@ describe('SchulteilnahmeEffects: Klassen', () => {
             name: 'Tuxklasse',
             schulkuerzel: 'S1234567',
             uuid: 'aaaaaa',
+            version: 0,
         };
 
         const fuchsklasse: Klasse = {
             name: 'Fuchsklasse',
             schulkuerzel: 'S1234567',
             uuid: 'bbbbbb',
+            version: 0,
         };
 
         const elsterklasse: Klasse = {
             name: 'Elsterklasse',
             schulkuerzel: '7654321S',
             uuid: '999999',
+            version: 0,
         };
 
         const klassenSchuleA: Klasse[] = [tuxklasse, fuchsklasse];

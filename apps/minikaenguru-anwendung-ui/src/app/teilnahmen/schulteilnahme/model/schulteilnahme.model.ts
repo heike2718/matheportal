@@ -11,9 +11,11 @@ export interface KlasseDialogData {
     readonly schulkuerzel: string;
     readonly name: string;
     readonly submitButtonLabel: string;
+    readonly version: number;
 }
 
 export interface KlasseDialogResult {
     readonly schulkuerzel: string;
     readonly name: string;
+    readonly version: number;
 }

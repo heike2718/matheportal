@@ -8,7 +8,6 @@ import {
     selectAnmeldendePersonGeladen,
     selectAusgewaehlteKlasse,
     selectKlassen,
-    selectKlassenLoadState,
     selectKlassenLoadStateAndKlassen,
     selectTeilnahme,
     selectTeilnahmeLoadState,

@@ -12,6 +12,7 @@ describe('KlasseDashboardComponent', () => {
         name: 'Fuchsklasse',
         schulkuerzel: 'S1234567',
         uuid: 'abcdef',
+        version: 0,
     };
 
     let ausgewaehlteKlasseSignal: WritableSignal<Klasse | undefined>;

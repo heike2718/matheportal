@@ -249,6 +249,7 @@ public final class SchuleService {
                     .createdBy(ownUuid)
                     .updatedAt(now)
                     .updatedBy(ownUuid)
+                    .version(0)
                     .build();
 
             klasseDao.insertKlasse(entity);
@@ -311,6 +312,10 @@ public final class SchuleService {
             throw new ResourceNotFoundException("Diese Klasse gibt es nicht");
         }
 
+        if (entity.getVersion() > klasseRequest.getVersion()) {
+            throw new MinikaenguruConflictException("Die Klasse wurde in der Zwischenzeit geändert.");
+        }
+
         try {
             entity.setUpdatedAt(LocalDateTime.now(clock));
             entity.setUpdatedBy(securityIdentity.getPrincipal().getName());
@@ -342,7 +347,11 @@ public final class SchuleService {
     }
 
     private Klasse mapFromDb(final KlasseEntity entity) {
-        return new Klasse().name(entity.getName()).schulkuerzel(entity.getSchulkuerzel()).uuid(entity.getUuid());
+        return new Klasse()
+                .version(entity.getVersion())
+                .name(entity.getName())
+                .schulkuerzel(entity.getSchulkuerzel())
+                .uuid(entity.getUuid());
     }
 
     private boolean isConstraintViolationExceptionWithUKName(final RuntimeException exception, final String ukName) {
