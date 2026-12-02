@@ -64,6 +64,7 @@ describe('SchulteilnahmeComponent', () => {
     let schulteilnahmeFacadeMock: {
         aktuelleTeilnahme: Signal<Schulteilnahme | undefined>;
         klassen: Signal<Klasse[]>;
+        klassenNeuLaden: ReturnType<typeof vi.fn>;
         klasseAusgewaehlt: ReturnType<typeof vi.fn>;
         klasseAnlegenRequested: ReturnType<typeof vi.fn>;
         alleKlassenLoeschenRequested: ReturnType<typeof vi.fn>;
@@ -112,6 +113,7 @@ describe('SchulteilnahmeComponent', () => {
         schulteilnahmeFacadeMock = {
             aktuelleTeilnahme: aktuelleTeilnahmeSignal,
             klassen: klassenSignal,
+            klassenNeuLaden: vi.fn(),
             klasseAusgewaehlt: vi.fn(),
             klasseAnlegenRequested: vi.fn(),
             alleKlassenLoeschenRequested: vi.fn(),
@@ -307,6 +309,12 @@ describe('SchulteilnahmeComponent', () => {
         ngMocks.output(getKlassenList(), 'klasseSelected').emit(klassen[0]);
 
         expect(schulteilnahmeFacadeMock.klasseAusgewaehlt).toHaveBeenCalledExactlyOnceWith(klassen[0]);
+    });
+
+    it('should call klassenNeuLaden when the KlassenListComponent emits neuLaden', () => {
+        ngMocks.output(getKlassenList(), 'neuLaden').emit();
+
+        expect(schulteilnahmeFacadeMock.klassenNeuLaden).toHaveBeenCalledExactlyOnceWith('S1234567');
     });
 
     it('should call klasseAnlegenRequested when the KlassenListComponent emits klasseAnlegen', () => {

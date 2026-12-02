@@ -19,6 +19,7 @@
         @if (aktuelleTeilnahme.auswertungsart === 'ONLINE') {
             <mka-klassen-list
                 [klassen]="klassen()"
+                (neuLaden)="onKlassenNeuLaden()"
                 (klasseSelected)="onKlasseSelected($event)"
                 (klassenlisteHochladen)="onKlassenlisteHochladen()"
                 (klasseAnlegen)="onKlasseAnlegen()"

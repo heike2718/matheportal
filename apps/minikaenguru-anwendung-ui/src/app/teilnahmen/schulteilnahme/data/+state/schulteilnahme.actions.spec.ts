@@ -225,6 +225,27 @@ describe('SchulteilnahmeActions', () => {
         });
     });
 
+    it('should create the klassenNeuLaden action', () => {
+        const schulkuerzel = 'S1234567';
+        const action = SchulteilnahmeActions.klassenNeuLaden({ schulkuerzel });
+
+        expect(action).toEqual({
+            type: '[MKA Schulteilnahme] klassenNeuLaden',
+            schulkuerzel: 'S1234567',
+        });
+    });
+
+    it('should create the klassenNeuLadenFailed action', () => {
+        const schulkuerzel = 'S1234567';
+        const action = SchulteilnahmeActions.klassenNeuLadenFailed({ schulkuerzel, error: new Error('uiuiui') });
+
+        expect(action).toEqual({
+            type: '[MKA Schulteilnahme] klassenNeuLadenFailed',
+            schulkuerzel: 'S1234567',
+            error: new Error('uiuiui'),
+        });
+    });
+
     it('should create the klasseAusgewaehlt action', () => {
         const action = SchulteilnahmeActions.klasseAusgewaehlt({ klasse });
 

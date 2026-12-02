@@ -89,6 +89,14 @@ export const schulteilnahmeFeature = createFeature({
             }
             return { ...state, klassen: [], klassenLoadState: 'not-loaded' };
         }),
+        on(SchulteilnahmeActions.klassenNeuLaden, (state, { schulkuerzel }) => {
+            if (state.teilnahme == undefined || state.teilnahme.schule.kuerzel !== schulkuerzel) {
+                if (state.klassenLoadState !== 'unauthorized') {
+                    return { ...state, klassen: [], klassenLoadState: 'not-loaded' };
+                }
+            }
+            return state;
+        }),
         on(SchulteilnahmeActions.klassenGeladen, (state, { schulkuerzel, klassen }) => {
             if (state.teilnahme && state.teilnahme.schule.kuerzel === schulkuerzel) {
                 return {
@@ -126,6 +134,20 @@ export const schulteilnahmeFeature = createFeature({
                 klassen: [],
                 klassenLoadState: mapErrorToAuthorizedResourceLoadState(error, true),
             };
+        }),
+        on(SchulteilnahmeActions.klassenNeuLadenFailed, (state, { schulkuerzel, error }) => {
+            if (state.teilnahme === undefined || state.teilnahme.schule.kuerzel !== schulkuerzel) {
+                return state;
+            }
+            const neuerLoadState = mapErrorToAuthorizedResourceLoadState(error, true);
+            if (neuerLoadState === 'forbidden' || neuerLoadState === 'unauthorized') {
+                return {
+                    ...state,
+                    klassen: [],
+                    klassenLoadState: neuerLoadState,
+                };
+            }
+            return state;
         }),
         on(SchulteilnahmeActions.klasseAusRouteErmittelt, (state, { klasse }) => {
             if (state.teilnahme === undefined || state.teilnahme.schule.kuerzel !== klasse.schulkuerzel) {

@@ -2,7 +2,15 @@
     <header class="mka-klassen-list__header">
         <h2 class="mka-klassen-list__title">Klassen</h2>
     </header>
-    <p class="mka-klassen-list__result-count">Anzahl Klassen: {{ klassen().length }}</p>
+
+    <div class="mka-klassen-list__result-summary">
+        <p class="mka-klassen-list__result-count">Anzahl Klassen: {{ klassen().length }}</p>
+
+        <button type="button" class="mka-klassen-list__reload" aria-label="Klassen neu laden" (click)="neuLaden.emit()">
+            <mat-icon class="mka-klassen-list__reload-icon" aria-hidden="true">refresh</mat-icon>
+            <span>Neu laden</span>
+        </button>
+    </div>
 
     <div class="mka-klassen-list__results">
         @for (klasse of klassen(); track klasse.uuid) {

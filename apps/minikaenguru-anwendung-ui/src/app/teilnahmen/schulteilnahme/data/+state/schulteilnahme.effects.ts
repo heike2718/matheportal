@@ -209,6 +209,39 @@ export class SchulteilnahmeEffects {
         { dispatch: false }
     );
 
+    readonly klassenNeuLaden$ = createEffect(() =>
+        this.#actions.pipe(
+            ofType(SchulteilnahmeActions.klassenNeuLaden),
+            switchMap(({ schulkuerzel }) =>
+                this.#httpService.loadKlassen(schulkuerzel).pipe(
+                    map((klassen: Klasse[]) =>
+                        SchulteilnahmeActions.klassenGeladen({
+                            schulkuerzel,
+                            klassen,
+                        })
+                    ),
+                    catchError((error: Error) =>
+                        of(SchulteilnahmeActions.klassenNeuLadenFailed({ schulkuerzel, error }))
+                    )
+                )
+            )
+        )
+    );
+
+    readonly klassenNeuLadenFailed$ = createEffect(
+        () =>
+            this.#actions.pipe(
+                ofType(SchulteilnahmeActions.klassenNeuLadenFailed),
+                map(action => ({ errorContext: mapToErrorContext(action.error, true) })),
+                tap(({ errorContext }) => {
+                    if (errorContext.httpStatus !== 401) {
+                        this.#messagePublisher.publishError(errorContext.message);
+                    }
+                })
+            ),
+        { dispatch: false }
+    );
+
     readonly openDialogOnKlasseAnlegenRequested$ = createEffect(() =>
         this.#actions.pipe(
             ofType(SchulteilnahmeActions.klasseAnlegenRequested),
@@ -256,10 +289,14 @@ export class SchulteilnahmeEffects {
                 ofType(SchulteilnahmeActions.klasseAnlegenFailed),
                 tap(({ error }) => {
                     const errorContext: ErrorContext = mapToErrorContext(error, false);
-                    if (errorContext.httpStatus === 409 || errorContext.httpStatus === 401) {
-                        this.#messagePublisher.publishWarning(errorContext.message);
-                    } else {
-                        this.#messagePublisher.publishError(errorContext.message);
+                    switch (errorContext.httpStatus) {
+                        case 401:
+                            break;
+                        case 409:
+                            this.#messagePublisher.publishWarning(errorContext.message);
+                            break;
+                        default:
+                            this.#messagePublisher.publishError(errorContext.message);
                     }
                 })
             ),

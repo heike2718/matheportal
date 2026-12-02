@@ -6,7 +6,7 @@ import { SchulteilnahmeActions } from './schulteilnahme.actions';
 import { KlasseDialogComponent } from '../../features/klasse-dialog/klasse-dialog.component';
 import { Action } from '@ngrx/store';
 import { getEffectsMetadata } from '@ngrx/effects';
-import { mapToErrorContext } from '@matheportal/shared-utils';
+import { CONFLICT_FALLBACK_FEHLERMELDUNG, TECHNISCHER_FEHLER_FEHLERMELDUNG } from '@matheportal/shared-model';
 
 describe('SchulteilnahmeEffects: klasse anlegen, ändern, loschen', () => {
     let context: ReturnType<typeof setupSchulteilnahmeEffectsTest>;
@@ -295,35 +295,55 @@ describe('SchulteilnahmeEffects: klasse anlegen, ändern, loschen', () => {
             expect(metadata.klasseAnlegenFailed$?.dispatch).toBe(false);
         });
 
+        it.each([{ status: 401, error: fehler.http401 }])(
+            'should not show a message when http-status is $status',
+            async ({ error }) => {
+                const { action$, effects, messagePublisherMock } = context;
+
+                const promise = firstValueFrom(effects.klasseAnlegenFailed$);
+
+                action$.next(SchulteilnahmeActions.klasseAnlegenFailed({ schulkuerzel, error }));
+
+                await promise;
+
+                expect(messagePublisherMock.publishWarning).not.toHaveBeenCalled();
+                expect(messagePublisherMock.publishError).not.toHaveBeenCalled();
+            }
+        );
+
+        it.each([{ status: 409, error: fehler.http409, message: CONFLICT_FALLBACK_FEHLERMELDUNG }])(
+            'should show a warning when http-status is $status',
+            async ({ error, message }) => {
+                const { action$, effects, messagePublisherMock } = context;
+
+                const promise = firstValueFrom(effects.klasseAnlegenFailed$);
+
+                action$.next(SchulteilnahmeActions.klasseAnlegenFailed({ schulkuerzel, error }));
+
+                await promise;
+
+                expect(messagePublisherMock.publishWarning).toHaveBeenCalledOnce();
+                expect(messagePublisherMock.publishWarning).toHaveBeenCalledWith(message);
+                expect(messagePublisherMock.publishError).not.toHaveBeenCalled();
+            }
+        );
+
         it.each([
-            { status: 401, error: fehler.http401 },
-            { status: 409, error: fehler.http409 },
-        ])('should show a warning when http-status is $status', async ({ error }) => {
+            {
+                name: 'bad request',
+                error: fehler.http400,
+                message: 'Ihre Eingaben enthalten ungültige Zeichen. Bitte überprüfen Sie diese.',
+            },
+            {
+                name: 'forbidden',
+                error: fehler.http403,
+                message: 'Sie haben leider keine Berechtigung für diese Aktion.',
+            },
+            { name: 'not found', error: fehler.http404, message: TECHNISCHER_FEHLER_FEHLERMELDUNG },
+            { name: 'server error', error: fehler.http500, message: TECHNISCHER_FEHLER_FEHLERMELDUNG },
+            { name: 'unexpected', error: fehler.unexpected, message: TECHNISCHER_FEHLER_FEHLERMELDUNG },
+        ])('should show an error when error is $name', async ({ error, message }) => {
             const { action$, effects, messagePublisherMock } = context;
-
-            const errorContext = mapToErrorContext(error, false);
-
-            const promise = firstValueFrom(effects.klasseAnlegenFailed$);
-
-            action$.next(SchulteilnahmeActions.klasseAnlegenFailed({ schulkuerzel, error }));
-
-            await promise;
-
-            expect(messagePublisherMock.publishWarning).toHaveBeenCalledOnce();
-            expect(messagePublisherMock.publishWarning).toHaveBeenCalledWith(errorContext.message);
-            expect(messagePublisherMock.publishError).not.toHaveBeenCalled();
-        });
-
-        it.each([
-            { name: 'bad request', error: fehler.http400 },
-            { name: 'forbidden', error: fehler.http403 },
-            { status: 'not found', error: fehler.http404 },
-            { status: 'server error', error: fehler.http500 },
-            { status: 'unexpected', error: fehler.unexpected },
-        ])('should show an error when error is $name', async ({ error }) => {
-            const { action$, effects, messagePublisherMock } = context;
-
-            const errorContext = mapToErrorContext(error, false);
 
             const promise = firstValueFrom(effects.klasseAnlegenFailed$);
 
@@ -332,7 +352,26 @@ describe('SchulteilnahmeEffects: klasse anlegen, ändern, loschen', () => {
             await promise;
 
             expect(messagePublisherMock.publishError).toHaveBeenCalledOnce();
-            expect(messagePublisherMock.publishError).toHaveBeenCalledWith(errorContext.message);
+            expect(messagePublisherMock.publishError).toHaveBeenCalledWith(message);
+            expect(messagePublisherMock.publishWarning).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            {
+                name: 'unauthorized',
+                error: fehler.http401,
+                message: 'Sie haben leider keine Berechtigung für diese Aktion.',
+            },
+        ])('should not show an error when error is $name', async ({ error }) => {
+            const { action$, effects, messagePublisherMock } = context;
+
+            const promise = firstValueFrom(effects.klasseAnlegenFailed$);
+
+            action$.next(SchulteilnahmeActions.klasseAnlegenFailed({ schulkuerzel, error }));
+
+            await promise;
+
+            expect(messagePublisherMock.publishError).not.toHaveBeenCalled();
             expect(messagePublisherMock.publishWarning).not.toHaveBeenCalled();
         });
     });

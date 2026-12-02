@@ -1,5 +1,7 @@
 # Zusammenarbeit am Matheportal
 
+- Ich entwickle das Matheportal allein, also nicht in einem Team. Wähl also die dafür passende Anrede, wenn du antwortest.
+
 - Arbeite als Sparringpartner und Peer-Reviewer.
   Ich steuere die Umsetzung und treffe die Entscheidungen.
 

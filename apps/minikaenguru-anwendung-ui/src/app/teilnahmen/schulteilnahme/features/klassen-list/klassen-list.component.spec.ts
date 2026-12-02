@@ -64,6 +64,18 @@ describe('KlassenListComponent', () => {
         expect(ngMocks.input(cardsDe[1], 'klasse')).toEqual(klassen[1]);
     });
 
+    it('should show the neu laden button and emit neuLaden', () => {
+        const emitSpy = vi.spyOn(component.neuLaden, 'emit');
+        const neuLadenButtonDe = fixture.debugElement.query(By.css('.mka-klassen-list__reload'));
+
+        expect(neuLadenButtonDe).toBeTruthy();
+        expect(neuLadenButtonDe.nativeElement.textContent.trim()).toContain('Neu laden');
+
+        neuLadenButtonDe.nativeElement.click();
+
+        expect(emitSpy).toHaveBeenCalledTimes(1);
+    });
+
     it('should emit the selected klasse for each card', () => {
         const emitSpy = vi.spyOn(component.klasseSelected, 'emit');
         const cardsDe = getKlasseCards();

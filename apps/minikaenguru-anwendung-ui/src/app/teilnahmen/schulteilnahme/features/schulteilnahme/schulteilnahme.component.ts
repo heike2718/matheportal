@@ -19,6 +19,16 @@ export class SchulteilnahmeComponent {
 
     readonly klassen = this.#schulteilnahmeFacade.klassen;
 
+    onKlassenNeuLaden(): void {
+        const teilnahme = this.teilnahme();
+
+        if (teilnahme === undefined) {
+            return;
+        }
+
+        this.#schulteilnahmeFacade.klassenNeuLaden(teilnahme.schule.kuerzel);
+    }
+
     onKlasseSelected(klasse: Klasse): void {
         this.#schulteilnahmeFacade.klasseAusgewaehlt(klasse);
     }

@@ -24,6 +24,8 @@ export const SchulteilnahmeActions = createActionGroup({
         klassenGeladen: props<{ schulkuerzel: string; klassen: Klasse[] }>(),
         klassenLadenFailed: props<{ schulkuerzel: string; error: Error }>(),
         klasseAusgewaehlt: props<{ klasse: Klasse }>(),
+        klassenNeuLaden: props<{ schulkuerzel: string }>(),
+        klassenNeuLadenFailed: props<{ schulkuerzel: string; error: Error }>(),
         klasseAusRouteErmittelt: props<{ klasse: Klasse }>(),
         klasseAnlegenRequested: props<{ schulkuerzel: string }>(),
         klasseAnlegen: props<{ schulkuerzel: string; klasseRequest: KlasseRequest }>(),

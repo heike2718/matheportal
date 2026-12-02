@@ -69,13 +69,57 @@
         margin: 0;
     }
 
-    // Direkt auf den Header folgende Ergebniszahlen gehören optisch zum Titel.
+    // Optionale Zusammenfassung: Anzahl und Reload direkt nebeneinander.
+    // Bei Platzmangel darf der Reload in die nächste Zeile umbrechen.
+    &__result-summary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: tokens.$mp-space-2 tokens.$mp-space-3;
+    }
+
+    // Innerhalb der Zusammenfassung benötigt die Anzahl nur ihre Inhaltsbreite.
+    &__result-summary > &__result-count {
+        width: auto;
+        overflow-wrap: anywhere;
+    }
+
+    &__reload {
+        @include components.mp-action-secondary($context);
+
+        flex: 0 1 auto;
+        min-height: components.$mp-control-min-height-m;
+        padding: tokens.$mp-space-1 tokens.$mp-space-3;
+        border-radius: tokens.$mp-radius-s;
+
+        &:not(:disabled) {
+            background-color: functions.mp-brand-soft($context);
+        }
+
+        @media (hover: hover) {
+            &:hover:not(:disabled) {
+                background-color: functions.mp-brand-hover($context);
+            }
+        }
+
+        &:active:not(:disabled) {
+            background-color: functions.mp-brand-soft($context);
+        }
+    }
+
+    &__reload-icon {
+        @include components.mp-icon-size(components.$mp-icon-size-s);
+    }
+
+    // Direkt auf den Header folgende Ergebnisangaben gehören optisch zum Titel.
     // Den Flex-Gap dafür auf space-2 verkleinern.
-    &__header + &__result-count {
+    &__header + &__result-count,
+    &__header + &__result-summary {
         margin-block-start: tokens.$mp-space-2 - tokens.$mp-space-5;
     }
 
     &__result-count,
+    &__result-summary,
     &__results {
         width: 100%;
         max-width: layout.$mp-results-max-width;
@@ -105,7 +149,8 @@
     @media (width <= layout.$mp-breakpoint-compact) {
         gap: tokens.$mp-space-4;
 
-        &__header + &__result-count {
+        &__header + &__result-count,
+        &__header + &__result-summary {
             margin-block-start: tokens.$mp-space-2 - tokens.$mp-space-4;
         }
     }

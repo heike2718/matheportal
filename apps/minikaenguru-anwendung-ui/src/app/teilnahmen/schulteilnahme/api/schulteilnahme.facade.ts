@@ -51,6 +51,10 @@ export class SchulteilnahmeFacade {
         this.#store.dispatch(SchulteilnahmeActions.klassenLaden({ schulkuerzel }));
     }
 
+    public klassenNeuLaden(schulkuerzel: string) {
+        this.#store.dispatch(SchulteilnahmeActions.klassenNeuLaden({ schulkuerzel }));
+    }
+
     public klasseAusRouteErmittelt(klasse: Klasse) {
         this.#store.dispatch(SchulteilnahmeActions.klasseAusRouteErmittelt({ klasse }));
     }
