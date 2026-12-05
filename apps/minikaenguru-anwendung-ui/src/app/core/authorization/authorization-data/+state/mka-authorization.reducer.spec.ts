@@ -94,7 +94,7 @@ describe('mkaAuthorizationFeature tests', () => {
             (actualState: MkaAuthorizationState) => {
                 const state = mkaAuthorizationFeature.reducer(
                     actualState,
-                    MkaAuthorizationActions.loadMkaAuthorizationFailed()
+                    MkaAuthorizationActions.loadMkaAuthorizationFailed({ error: new Error('spielt keine Rolle') })
                 );
 
                 expect(state.authorizationLoadState).toEqual('failed');

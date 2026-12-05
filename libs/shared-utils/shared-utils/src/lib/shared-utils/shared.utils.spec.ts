@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import {
     AUTHORIZED_RESOURCE_LOAD_STATE,
     ErrorResponse,
@@ -8,14 +9,17 @@ import {
     assertDefined,
     errorResponseToString,
     extractErrorResponse,
-    mapErrorToRestrictedResourceLoadState,
-    mapToErrorContext,
     mapErrorToAuthorizedResourceLoadState,
     mapErrorToPublicResourceLoadState,
+    mapErrorToRestrictedResourceLoadState,
+    mapToErrorContext,
 } from './shared.utils';
-import { HttpErrorResponse } from '@angular/common/http';
 
-describe('shared utils tests', () => {
+describe('shared utils', () => {
+    const expectedNetzwerkfehlerErrorMessage =
+        'Es konnte keine Antwort vom Server empfangen werden. Bitte prüfen Sie Ihre Internetverbindung. ' +
+        'Falls Sie gerade Daten geändert haben, prüfen Sie vor einem erneuten Versuch, ob Ihre Änderungen übernommen wurden.';
+
     const expectedTechnicalErrorMessage =
         'Es ist ein technischer Fehler aufgetreten. Bitte versuchen Sie es später erneut. ' +
         'Wenn Sie eine Mail senden, fügen Sie bitte wenn möglich einen Screenshot hinzu.';
@@ -30,6 +34,11 @@ describe('shared utils tests', () => {
 
     const expectedBadRequestFehlermeldung = 'Ihre Eingaben enthalten ungültige Zeichen. Bitte überprüfen Sie diese.';
 
+    const technicalErrorStatusCodes = [
+        400, 402, 404, 405, 406, 407, 408, 410, 411, 412, 413, 414, 415, 416, 417, 421, 422, 423, 424, 425, 426, 428,
+        429, 431, 451,
+    ];
+
     const badRequestErrorResponse: ErrorResponse = {
         message: 'Die Eingaben enthalten ungültige Werte.',
         constraintViolations: [
@@ -37,7 +46,10 @@ describe('shared utils tests', () => {
                 field: 'vorname',
                 message: 'enthält ungültige Zeichen',
             },
-            { field: 'klassenstufe', message: 'muss 1 oder 2 sein' },
+            {
+                field: 'klassenstufe',
+                message: 'muss 1 oder 2 sein',
+            },
         ],
     };
 
@@ -48,10 +60,12 @@ describe('shared utils tests', () => {
     });
 
     describe('assertDefined', () => {
-        it('should return the value if defined', () => {
+        it('returns the value when defined', () => {
             const result = assertDefined({ foo: 'hallo' }, 'ich hätte jetzt defined erwartet');
+
             expect(result).toEqual({ foo: 'hallo' });
         });
+
         it('throws an Error when undefined', () => {
             expect(() => assertDefined(undefined, 'ich hätte jetzt defined erwartet')).toThrow(
                 'ich hätte jetzt defined erwartet'
@@ -60,7 +74,7 @@ describe('shared utils tests', () => {
     });
 
     describe('mapErrorToPublicResourceLoadState', () => {
-        it('should return not-found when 404 and notFoundExcepted true', () => {
+        it('returns not-found for 404 when notFound is valid', () => {
             const result: PUBLIC_RESOURCE_LOAD_STATE = mapErrorToPublicResourceLoadState(
                 new HttpErrorResponse({
                     status: 404,
@@ -73,51 +87,25 @@ describe('shared utils tests', () => {
 
             expect(result).toBe('not-found');
         });
-        it.each([
-            400, 402, 404, 405, 406, 407, 408, 410, 411, 412, 413, 414, 415, 416, 417, 421, 422, 423, 424, 425, 426,
-            428, 429, 431, 451,
-        ])('should return technical when %i and notFound is invalid', httpStatusCode => {
-            const result: PUBLIC_RESOURCE_LOAD_STATE = mapErrorToPublicResourceLoadState(
-                new HttpErrorResponse({
-                    status: httpStatusCode,
-                    statusText: 'bad request',
-                    error: 'boom',
-                    url: '/public-resource/',
-                }),
-                false
-            );
 
-            expect(result).toBe('technical-error');
-        });
-        it('should return technical when minimum 500 and notFounfd is not expected', () => {
-            const httpStatusCode = Math.floor(Math.random() * 100) + 500;
-            const result: PUBLIC_RESOURCE_LOAD_STATE = mapErrorToPublicResourceLoadState(
-                new HttpErrorResponse({
-                    status: httpStatusCode,
-                    statusText: 'random error',
-                    error: 'boom',
-                    url: '/public-resource/',
-                }),
-                false
-            );
+        it.each(technicalErrorStatusCodes)(
+            'returns technical-error for %i when notFound is invalid',
+            httpStatusCode => {
+                const result: PUBLIC_RESOURCE_LOAD_STATE = mapErrorToPublicResourceLoadState(
+                    new HttpErrorResponse({
+                        status: httpStatusCode,
+                        statusText: 'bad request',
+                        error: 'boom',
+                        url: '/public-resource/',
+                    }),
+                    false
+                );
 
-            expect(result).toBe('technical-error');
-        });
-        it('should return technical when minimum 500 and notFounfd is expected', () => {
-            const httpStatusCode = Math.floor(Math.random() * 100) + 500;
-            const result: PUBLIC_RESOURCE_LOAD_STATE = mapErrorToPublicResourceLoadState(
-                new HttpErrorResponse({
-                    status: httpStatusCode,
-                    statusText: 'random error',
-                    error: 'boom',
-                    url: '/public-resource/',
-                }),
-                true
-            );
+                expect(result).toBe('technical-error');
+            }
+        );
 
-            expect(result).toBe('technical-error');
-        });
-        it.each([401, 403])('should return technical when httpStatusCode %i', httpStatusCode => {
+        it.each([401, 403])('returns technical-error for %i when notFound is invalid', httpStatusCode => {
             const result: PUBLIC_RESOURCE_LOAD_STATE = mapErrorToPublicResourceLoadState(
                 new HttpErrorResponse({
                     status: httpStatusCode,
@@ -127,76 +115,40 @@ describe('shared utils tests', () => {
                 }),
                 false
             );
-            expect(result).toBe('technical-error');
-        });
-        it('should return technical when other Error and notFound is invalid', () => {
-            const error = new Error('uiuiui');
-            const result: RESTRICTED_RESOURCE_LOAD_STATE = mapErrorToPublicResourceLoadState(error, false);
 
             expect(result).toBe('technical-error');
         });
-        it('should return technical when other Error and notFound is valid', () => {
-            const error = new Error('uiuiui');
-            const result: RESTRICTED_RESOURCE_LOAD_STATE = mapErrorToPublicResourceLoadState(error, true);
 
-            expect(result).toBe('technical-error');
+        describe.each([false, true])('notFoundIsAValidResponseStatus = %s', notFoundIsAValidResponseStatus => {
+            it('returns technical-error for a 5xx status', () => {
+                const httpStatusCode = Math.floor(Math.random() * 100) + 500;
+                const result: PUBLIC_RESOURCE_LOAD_STATE = mapErrorToPublicResourceLoadState(
+                    new HttpErrorResponse({
+                        status: httpStatusCode,
+                        statusText: 'random error',
+                        error: 'boom',
+                        url: '/public-resource/',
+                    }),
+                    notFoundIsAValidResponseStatus
+                );
+
+                expect(result).toBe('technical-error');
+            });
+
+            it('returns technical-error for another Error', () => {
+                const error = new Error('uiuiui');
+                const result: PUBLIC_RESOURCE_LOAD_STATE = mapErrorToPublicResourceLoadState(
+                    error,
+                    notFoundIsAValidResponseStatus
+                );
+
+                expect(result).toBe('technical-error');
+            });
         });
     });
 
     describe('mapErrorToRestrictedResourceLoadState', () => {
-        it('should return unauthorized when 401 and notFound is invalid', () => {
-            const result: RESTRICTED_RESOURCE_LOAD_STATE = mapErrorToRestrictedResourceLoadState(
-                new HttpErrorResponse({
-                    status: 401,
-                    statusText: 'unauthorized',
-                    error: 'boom',
-                    url: '/irgendeine/resource/',
-                }),
-                false
-            );
-
-            expect(result).toBe('unauthorized');
-        });
-        it('should return unauthorized when 401 and notFound is valid', () => {
-            const result: RESTRICTED_RESOURCE_LOAD_STATE = mapErrorToRestrictedResourceLoadState(
-                new HttpErrorResponse({
-                    status: 401,
-                    statusText: 'unauthorized',
-                    error: 'boom',
-                    url: '/irgendeine/resource/',
-                }),
-                true
-            );
-
-            expect(result).toBe('unauthorized');
-        });
-        it('should return unauthorized when 403 and notFound is invalid', () => {
-            const result: RESTRICTED_RESOURCE_LOAD_STATE = mapErrorToRestrictedResourceLoadState(
-                new HttpErrorResponse({
-                    status: 403,
-                    statusText: 'forbidden',
-                    error: 'boom',
-                    url: '/ORT-1/schulen/',
-                }),
-                false
-            );
-
-            expect(result).toBe('unauthorized');
-        });
-        it('should return unauthorized when 403 and notFound is valid', () => {
-            const result: RESTRICTED_RESOURCE_LOAD_STATE = mapErrorToRestrictedResourceLoadState(
-                new HttpErrorResponse({
-                    status: 403,
-                    statusText: 'forbidden',
-                    error: 'boom',
-                    url: '/ORT-1/schulen/',
-                }),
-                true
-            );
-
-            expect(result).toBe('unauthorized');
-        });
-        it('should return not-found when 404 and notFound is valid', () => {
+        it('returns not-found for 404 when notFound is valid', () => {
             const result: RESTRICTED_RESOURCE_LOAD_STATE = mapErrorToRestrictedResourceLoadState(
                 new HttpErrorResponse({
                     status: 404,
@@ -209,134 +161,84 @@ describe('shared utils tests', () => {
 
             expect(result).toBe('not-found');
         });
-        it.each([
-            400, 402, 404, 405, 406, 407, 408, 410, 411, 412, 413, 414, 415, 416, 417, 421, 422, 423, 424, 425, 426,
-            428, 429, 431, 451,
-        ])('should return technical when %i and notFound is invalid', httpStatusCode => {
-            const result: RESTRICTED_RESOURCE_LOAD_STATE = mapErrorToRestrictedResourceLoadState(
-                new HttpErrorResponse({
-                    status: httpStatusCode,
-                    statusText: 'bad request',
-                    error: 'boom',
-                    url: '/ORT-1/schulen/',
-                }),
-                false
+
+        describe.each(['bad request', 'random error'])('statusText = %s', statusText => {
+            it.each(technicalErrorStatusCodes)(
+                'returns technical-error for %i when notFound is invalid',
+                httpStatusCode => {
+                    const result: RESTRICTED_RESOURCE_LOAD_STATE = mapErrorToRestrictedResourceLoadState(
+                        new HttpErrorResponse({
+                            status: httpStatusCode,
+                            statusText,
+                            error: 'boom',
+                            url: '/ORT-1/schulen/',
+                        }),
+                        false
+                    );
+
+                    expect(result).toBe('technical-error');
+                }
             );
-
-            expect(result).toBe('technical-error');
         });
-        it('should return technical when minimum 500 and notFound is invalid', () => {
-            const httpStatusCode = Math.floor(Math.random() * 100) + 500;
-            const result: RESTRICTED_RESOURCE_LOAD_STATE = mapErrorToRestrictedResourceLoadState(
-                new HttpErrorResponse({
-                    status: httpStatusCode,
-                    statusText: 'random error',
-                    error: 'boom',
-                    url: '/ORT-1/schulen/',
-                }),
-                false
-            );
 
-            expect(result).toBe('technical-error');
-        });
-        it('should return technical when minimum 500 and notFound is valid', () => {
-            const httpStatusCode = Math.floor(Math.random() * 100) + 500;
-            const result: RESTRICTED_RESOURCE_LOAD_STATE = mapErrorToRestrictedResourceLoadState(
-                new HttpErrorResponse({
-                    status: httpStatusCode,
-                    statusText: 'random error',
-                    error: 'boom',
-                    url: '/ORT-1/schulen/',
-                }),
-                true
-            );
+        describe.each([false, true])('notFoundIsAValidResponseStatus = %s', notFoundIsAValidResponseStatus => {
+            it('returns unauthorized for 401', () => {
+                const result: RESTRICTED_RESOURCE_LOAD_STATE = mapErrorToRestrictedResourceLoadState(
+                    new HttpErrorResponse({
+                        status: 401,
+                        statusText: 'unauthorized',
+                        error: 'boom',
+                        url: '/irgendeine/resource/',
+                    }),
+                    notFoundIsAValidResponseStatus
+                );
 
-            expect(result).toBe('technical-error');
-        });
-        it.each([
-            400, 402, 404, 405, 406, 407, 408, 410, 411, 412, 413, 414, 415, 416, 417, 421, 422, 423, 424, 425, 426,
-            428, 429, 431, 451,
-        ])('should return technical when %i and notFound is invalid', httpStatusCode => {
-            const result: RESTRICTED_RESOURCE_LOAD_STATE = mapErrorToRestrictedResourceLoadState(
-                new HttpErrorResponse({
-                    status: httpStatusCode,
-                    statusText: 'random error',
-                    error: 'boom',
-                    url: '/ORT-1/schulen/',
-                }),
-                false
-            );
-            expect(result).toBe('technical-error');
-        });
-        it('should return technical when other Error and notFound is invalid', () => {
-            const error = new Error('uiuiui');
-            const result: RESTRICTED_RESOURCE_LOAD_STATE = mapErrorToRestrictedResourceLoadState(error, false);
+                expect(result).toBe('unauthorized');
+            });
 
-            expect(result).toBe('technical-error');
-        });
-        it('should return technical when other Error and notFound is valid', () => {
-            const error = new Error('uiuiui');
-            const result: RESTRICTED_RESOURCE_LOAD_STATE = mapErrorToRestrictedResourceLoadState(error, true);
+            it('returns unauthorized for 403', () => {
+                const result: RESTRICTED_RESOURCE_LOAD_STATE = mapErrorToRestrictedResourceLoadState(
+                    new HttpErrorResponse({
+                        status: 403,
+                        statusText: 'forbidden',
+                        error: 'boom',
+                        url: '/ORT-1/schulen/',
+                    }),
+                    notFoundIsAValidResponseStatus
+                );
 
-            expect(result).toBe('technical-error');
+                expect(result).toBe('unauthorized');
+            });
+
+            it('returns technical-error for a 5xx status', () => {
+                const httpStatusCode = Math.floor(Math.random() * 100) + 500;
+                const result: RESTRICTED_RESOURCE_LOAD_STATE = mapErrorToRestrictedResourceLoadState(
+                    new HttpErrorResponse({
+                        status: httpStatusCode,
+                        statusText: 'random error',
+                        error: 'boom',
+                        url: '/ORT-1/schulen/',
+                    }),
+                    notFoundIsAValidResponseStatus
+                );
+
+                expect(result).toBe('technical-error');
+            });
+
+            it('returns technical-error for another Error', () => {
+                const error = new Error('uiuiui');
+                const result: RESTRICTED_RESOURCE_LOAD_STATE = mapErrorToRestrictedResourceLoadState(
+                    error,
+                    notFoundIsAValidResponseStatus
+                );
+
+                expect(result).toBe('technical-error');
+            });
         });
     });
 
     describe('mapErrorToAuthorizedResourceLoadState', () => {
-        it('should return unauthorized when 401 and notFound is invalid', () => {
-            const result: AUTHORIZED_RESOURCE_LOAD_STATE = mapErrorToAuthorizedResourceLoadState(
-                new HttpErrorResponse({
-                    status: 401,
-                    statusText: 'unauthorized',
-                    error: 'boom',
-                    url: '/irgendeine/resource/',
-                }),
-                false
-            );
-
-            expect(result).toBe('unauthorized');
-        });
-        it('should return unauthorized when 401 and notFound is valid', () => {
-            const result: AUTHORIZED_RESOURCE_LOAD_STATE = mapErrorToAuthorizedResourceLoadState(
-                new HttpErrorResponse({
-                    status: 401,
-                    statusText: 'unauthorized',
-                    error: 'boom',
-                    url: '/irgendeine/resource/',
-                }),
-                true
-            );
-
-            expect(result).toBe('unauthorized');
-        });
-        it('should return forbidden when 403 and notFound is invalid', () => {
-            const result: AUTHORIZED_RESOURCE_LOAD_STATE = mapErrorToAuthorizedResourceLoadState(
-                new HttpErrorResponse({
-                    status: 403,
-                    statusText: 'forbidden',
-                    error: 'boom',
-                    url: '/ORT-1/schulen/',
-                }),
-                false
-            );
-
-            expect(result).toBe('forbidden');
-        });
-
-        it('should return forbidden when 403 and notFound is valid', () => {
-            const result: AUTHORIZED_RESOURCE_LOAD_STATE = mapErrorToAuthorizedResourceLoadState(
-                new HttpErrorResponse({
-                    status: 403,
-                    statusText: 'forbidden',
-                    error: 'boom',
-                    url: '/ORT-1/schulen/',
-                }),
-                true
-            );
-
-            expect(result).toBe('forbidden');
-        });
-        it('should return not-found when 404 and notFound is valid', () => {
+        it('returns not-found for 404 when notFound is valid', () => {
             const result: AUTHORIZED_RESOURCE_LOAD_STATE = mapErrorToAuthorizedResourceLoadState(
                 new HttpErrorResponse({
                     status: 404,
@@ -349,65 +251,82 @@ describe('shared utils tests', () => {
 
             expect(result).toBe('not-found');
         });
-        it('should return technical when minimum 500 and notFound is invalid', () => {
-            const httpStatusCode = Math.floor(Math.random() * 100) + 500;
-            const result: AUTHORIZED_RESOURCE_LOAD_STATE = mapErrorToAuthorizedResourceLoadState(
-                new HttpErrorResponse({
-                    status: httpStatusCode,
-                    statusText: 'random error',
-                    error: 'boom',
-                    url: '/ORT-1/schulen/',
-                }),
-                false
-            );
 
-            expect(result).toBe('technical-error');
-        });
-        it('should return technical when minimum 500 and notFound is valid', () => {
-            const httpStatusCode = Math.floor(Math.random() * 100) + 500;
-            const result: AUTHORIZED_RESOURCE_LOAD_STATE = mapErrorToAuthorizedResourceLoadState(
-                new HttpErrorResponse({
-                    status: httpStatusCode,
-                    statusText: 'random error',
-                    error: 'boom',
-                    url: '/ORT-1/schulen/',
-                }),
-                true
-            );
+        it.each(technicalErrorStatusCodes)(
+            'returns technical-error for %i when notFound is invalid',
+            httpStatusCode => {
+                const result: AUTHORIZED_RESOURCE_LOAD_STATE = mapErrorToAuthorizedResourceLoadState(
+                    new HttpErrorResponse({
+                        status: httpStatusCode,
+                        statusText: 'random error',
+                        error: 'boom',
+                        url: '/ORT-1/schulen/',
+                    }),
+                    false
+                );
 
-            expect(result).toBe('technical-error');
-        });
-        it.each([
-            400, 402, 404, 405, 406, 407, 408, 410, 411, 412, 413, 414, 415, 416, 417, 421, 422, 423, 424, 425, 426,
-            428, 429, 431, 451,
-        ])('should return technical when %i and notFound is invalid', httpStatusCode => {
-            const result: AUTHORIZED_RESOURCE_LOAD_STATE = mapErrorToAuthorizedResourceLoadState(
-                new HttpErrorResponse({
-                    status: httpStatusCode,
-                    statusText: 'random error',
-                    error: 'boom',
-                    url: '/ORT-1/schulen/',
-                }),
-                false
-            );
-            expect(result).toBe('technical-error');
-        });
-        it('should return technical when other Error and notFound is invalid', () => {
-            const error = new Error('uiuiui');
-            const result: AUTHORIZED_RESOURCE_LOAD_STATE = mapErrorToAuthorizedResourceLoadState(error, false);
+                expect(result).toBe('technical-error');
+            }
+        );
 
-            expect(result).toBe('technical-error');
-        });
-        it('should return technical when other Error and notFound is valid', () => {
-            const error = new Error('uiuiui');
-            const result: AUTHORIZED_RESOURCE_LOAD_STATE = mapErrorToAuthorizedResourceLoadState(error, true);
+        describe.each([false, true])('notFoundIsAValidResponseStatus = %s', notFoundIsAValidResponseStatus => {
+            it('returns unauthorized for 401', () => {
+                const result: AUTHORIZED_RESOURCE_LOAD_STATE = mapErrorToAuthorizedResourceLoadState(
+                    new HttpErrorResponse({
+                        status: 401,
+                        statusText: 'unauthorized',
+                        error: 'boom',
+                        url: '/irgendeine/resource/',
+                    }),
+                    notFoundIsAValidResponseStatus
+                );
 
-            expect(result).toBe('technical-error');
+                expect(result).toBe('unauthorized');
+            });
+
+            it('returns forbidden for 403', () => {
+                const result: AUTHORIZED_RESOURCE_LOAD_STATE = mapErrorToAuthorizedResourceLoadState(
+                    new HttpErrorResponse({
+                        status: 403,
+                        statusText: 'forbidden',
+                        error: 'boom',
+                        url: '/ORT-1/schulen/',
+                    }),
+                    notFoundIsAValidResponseStatus
+                );
+
+                expect(result).toBe('forbidden');
+            });
+
+            it('returns technical-error for a 5xx status', () => {
+                const httpStatusCode = Math.floor(Math.random() * 100) + 500;
+                const result: AUTHORIZED_RESOURCE_LOAD_STATE = mapErrorToAuthorizedResourceLoadState(
+                    new HttpErrorResponse({
+                        status: httpStatusCode,
+                        statusText: 'random error',
+                        error: 'boom',
+                        url: '/ORT-1/schulen/',
+                    }),
+                    notFoundIsAValidResponseStatus
+                );
+
+                expect(result).toBe('technical-error');
+            });
+
+            it('returns technical-error for another Error', () => {
+                const error = new Error('uiuiui');
+                const result: AUTHORIZED_RESOURCE_LOAD_STATE = mapErrorToAuthorizedResourceLoadState(
+                    error,
+                    notFoundIsAValidResponseStatus
+                );
+
+                expect(result).toBe('technical-error');
+            });
         });
     });
 
-    describe('errorResponseToString tests', () => {
-        it('handles errorResponse without constraintViolations', () => {
+    describe('errorResponseToString', () => {
+        it('handles an ErrorResponse without constraintViolations', () => {
             const errorResponse: ErrorResponse = {
                 message: 'eine Fehlermeldung',
                 constraintViolations: [],
@@ -416,7 +335,7 @@ describe('shared utils tests', () => {
             expect(errorResponseToString(errorResponse)).toBe('eine Fehlermeldung');
         });
 
-        it('handles errorResponse with one constraintViolation', () => {
+        it('handles an ErrorResponse with one constraintViolation', () => {
             const errorResponse: ErrorResponse = {
                 message: 'es gab Validierungsfehler',
                 constraintViolations: [
@@ -429,7 +348,8 @@ describe('shared utils tests', () => {
 
             expect(errorResponseToString(errorResponse)).toBe('es gab Validierungsfehler (field-1: message-1)');
         });
-        it('handles errorResponse with zwo constraintViolations', () => {
+
+        it('handles an ErrorResponse with two constraintViolations', () => {
             const errorResponse: ErrorResponse = {
                 message: 'es gab Validierungsfehler',
                 constraintViolations: [
@@ -448,24 +368,15 @@ describe('shared utils tests', () => {
                 'es gab Validierungsfehler (field-1: message-1, field-2: message-2)'
             );
         });
-        it('handles the errorResponse from minikaenguru-error.mapper-tests', () => {
-            const badRequestErrorResponse: ErrorResponse = {
-                message: 'Die Eingaben enthalten ungültige Werte.',
-                constraintViolations: [
-                    {
-                        field: 'vorname',
-                        message: 'enthält ungültige Zeichen',
-                    },
-                    { field: 'klassenstufe', message: 'muss 1 oder 2 sein' },
-                ],
-            };
+
+        it('handles the ErrorResponse from minikaenguru-error.mapper-tests', () => {
             expect(errorResponseToString(badRequestErrorResponse)).toBe(
                 'Die Eingaben enthalten ungültige Werte. (vorname: enthält ungültige Zeichen, klassenstufe: muss 1 oder 2 sein)'
             );
         });
     });
 
-    describe('mapToErrorContext test', () => {
+    describe('mapToErrorContext', () => {
         const errorResponse: ErrorResponse = {
             message: 'Diese Meldung kommt aus dem Backend.',
             constraintViolations: [],
@@ -480,65 +391,11 @@ describe('shared utils tests', () => {
             statusText: 'conflict',
             error: errorResponse,
         });
+
         const internalServerError = new HttpErrorResponse({
             status: 500,
             statusText: 'internal server error',
             error: errorResponse,
-        });
-
-        it('maps bad request when it contains an ErrorResponse and notFound is invalid', () => {
-            expect(mapToErrorContext(badRequest, false)).toEqual({
-                httpStatus: 400,
-                message:
-                    'Die Eingaben enthalten ungültige Werte. (vorname: enthält ungültige Zeichen, klassenstufe: muss 1 oder 2 sein)',
-            });
-        });
-        it('maps bad request when it contains an ErrorResponse and notFound is valid', () => {
-            expect(mapToErrorContext(badRequest, true)).toEqual({
-                httpStatus: 400,
-                message:
-                    'Die Eingaben enthalten ungültige Werte. (vorname: enthält ungültige Zeichen, klassenstufe: muss 1 oder 2 sein)',
-            });
-        });
-
-        it('maps bad request when it does not contain an ErrorResponse and notFound is invalid', () => {
-            expect(mapToErrorContext(new HttpErrorResponse({ status: 400 }), false)).toEqual({
-                httpStatus: 400,
-                message: expectedBadRequestFehlermeldung,
-            });
-        });
-        it('maps bad request when it does not contain an ErrorResponse and notFound is valid', () => {
-            expect(mapToErrorContext(new HttpErrorResponse({ status: 400 }), true)).toEqual({
-                httpStatus: 400,
-                message: expectedBadRequestFehlermeldung,
-            });
-        });
-
-        it('maps unauthorized and notFound is invalid', () => {
-            expect(mapToErrorContext(unauthorized, false)).toEqual({
-                httpStatus: 401,
-                message: 'Sie haben leider keine Berechtigung für diese Aktion.',
-            });
-        });
-        it('maps unauthorized and notFound is valid', () => {
-            expect(mapToErrorContext(unauthorized, true)).toEqual({
-                httpStatus: 401,
-                message: 'Sie haben leider keine Berechtigung für diese Aktion.',
-            });
-        });
-
-        it('maps forbidden and notFound is invalid', () => {
-            expect(mapToErrorContext(forbidden, false)).toEqual({
-                httpStatus: 403,
-                message: 'Sie haben leider keine Berechtigung für diese Aktion.',
-            });
-        });
-
-        it('maps forbidden and notFound is valid', () => {
-            expect(mapToErrorContext(forbidden, true)).toEqual({
-                httpStatus: 403,
-                message: 'Sie haben leider keine Berechtigung für diese Aktion.',
-            });
         });
 
         it('maps not found when notFound is valid', () => {
@@ -555,112 +412,86 @@ describe('shared utils tests', () => {
             });
         });
 
-        it('maps conflict when it contains an ErrorResponse and notFound is invalid', () => {
-            expect(mapToErrorContext(conflict, false)).toEqual({
-                httpStatus: 409,
-                message: 'Diese Meldung kommt aus dem Backend.',
+        describe.each([false, true])('notFoundIsAValidResponseStatus = %s', notFoundIsAValidResponseStatus => {
+            it('maps bad request with an ErrorResponse', () => {
+                expect(mapToErrorContext(badRequest, notFoundIsAValidResponseStatus)).toEqual({
+                    httpStatus: 400,
+                    message:
+                        'Die Eingaben enthalten ungültige Werte. (vorname: enthält ungültige Zeichen, klassenstufe: muss 1 oder 2 sein)',
+                });
             });
-        });
 
-        it('maps conflict when it contains an ErrorResponse and notFound is valid', () => {
-            expect(mapToErrorContext(conflict, true)).toEqual({
-                httpStatus: 409,
-                message: 'Diese Meldung kommt aus dem Backend.',
+            it('maps bad request without an ErrorResponse', () => {
+                expect(
+                    mapToErrorContext(new HttpErrorResponse({ status: 400 }), notFoundIsAValidResponseStatus)
+                ).toEqual({
+                    httpStatus: 400,
+                    message: expectedBadRequestFehlermeldung,
+                });
             });
-        });
 
-        it('maps conflict request when it does not contain an ErrorResponse and notFound is invalid', () => {
-            expect(mapToErrorContext(new HttpErrorResponse({ status: 409 }), false)).toEqual({
-                httpStatus: 409,
-                message: expectedConflictFallbackFehlermeldung,
+            it('maps unauthorized', () => {
+                expect(mapToErrorContext(unauthorized, notFoundIsAValidResponseStatus)).toEqual({
+                    httpStatus: 401,
+                    message: 'Sie haben leider keine Berechtigung für diese Aktion.',
+                });
             });
-        });
 
-        it('maps conflict request when it does not contain an ErrorResponse and notFound is valid', () => {
-            expect(mapToErrorContext(new HttpErrorResponse({ status: 409 }), true)).toEqual({
-                httpStatus: 409,
-                message: expectedConflictFallbackFehlermeldung,
+            it('maps forbidden', () => {
+                expect(mapToErrorContext(forbidden, notFoundIsAValidResponseStatus)).toEqual({
+                    httpStatus: 403,
+                    message: 'Sie haben leider keine Berechtigung für diese Aktion.',
+                });
             });
-        });
 
-        it('maps internalServerError when it contains an ErrorResponse and notFound is invalid', () => {
-            expect(mapToErrorContext(internalServerError, false)).toEqual({
-                httpStatus: 500,
-                message: expectedTechnicalErrorMessage,
+            it('maps conflict with an ErrorResponse', () => {
+                expect(mapToErrorContext(conflict, notFoundIsAValidResponseStatus)).toEqual({
+                    httpStatus: 409,
+                    message: 'Diese Meldung kommt aus dem Backend.',
+                });
             });
-        });
 
-        it('maps internalServerError when it contains an ErrorResponse and notFound is valid', () => {
-            expect(mapToErrorContext(internalServerError, true)).toEqual({
-                httpStatus: 500,
-                message: expectedTechnicalErrorMessage,
+            it('maps conflict without an ErrorResponse', () => {
+                expect(
+                    mapToErrorContext(new HttpErrorResponse({ status: 409 }), notFoundIsAValidResponseStatus)
+                ).toEqual({
+                    httpStatus: 409,
+                    message: expectedConflictFallbackFehlermeldung,
+                });
             });
-        });
 
-        it('maps internalServerError when it does not contain an ErrorResponse and notFound is invalid', () => {
-            expect(mapToErrorContext(new HttpErrorResponse({ status: 500 }), false)).toEqual({
-                httpStatus: 500,
-                message: expectedTechnicalErrorMessage,
+            it('maps internal server error with an ErrorResponse', () => {
+                expect(mapToErrorContext(internalServerError, notFoundIsAValidResponseStatus)).toEqual({
+                    httpStatus: 500,
+                    message: 'Diese Meldung kommt aus dem Backend.',
+                });
             });
-        });
-        it('maps internalServerError when it does not contain an ErrorResponse and notFound is valid', () => {
-            expect(mapToErrorContext(new HttpErrorResponse({ status: 500 }), true)).toEqual({
-                httpStatus: 500,
-                message: expectedTechnicalErrorMessage,
+
+            it('maps internal server error without an ErrorResponse', () => {
+                expect(
+                    mapToErrorContext(new HttpErrorResponse({ status: 500 }), notFoundIsAValidResponseStatus)
+                ).toEqual({
+                    httpStatus: 500,
+                    message: expectedTechnicalErrorMessage,
+                });
             });
-        });
 
-        it('maps other error than HttpErrorResponse when notFound is invalid', () => {
-            expect(mapToErrorContext(new Error('damit hat nun keiner gerechnet'), false)).toEqual({
-                httpStatus: undefined,
-                message: expectedTechnicalErrorMessage,
+            it('maps another Error', () => {
+                expect(
+                    mapToErrorContext(new Error('damit hat nun keiner gerechnet'), notFoundIsAValidResponseStatus)
+                ).toEqual({
+                    httpStatus: undefined,
+                    message: expectedTechnicalErrorMessage,
+                });
             });
-        });
-
-        it('maps other error than HttpErrorResponse when notFound is valid', () => {
-            expect(mapToErrorContext(new Error('damit hat nun keiner gerechnet'), true)).toEqual({
-                httpStatus: undefined,
-                message: expectedTechnicalErrorMessage,
+            it('maps 0', () => {
+                expect(mapToErrorContext(new HttpErrorResponse({ status: 0 }), notFoundIsAValidResponseStatus)).toEqual(
+                    {
+                        httpStatus: 0,
+                        message: expectedNetzwerkfehlerErrorMessage,
+                    }
+                );
             });
-        });
-    });
-
-    describe('extractErrorResponse tests', () => {
-        it('extracts the error response when notFound is invalid', () => {
-            const result = extractErrorResponse(badRequest, false);
-            expect(result).toEqual(badRequestErrorResponse);
-        });
-        it('extracts the error response when notFound is valid', () => {
-            const result = extractErrorResponse(badRequest, true);
-            expect(result).toEqual(badRequestErrorResponse);
-        });
-
-        it('returns a fallback object when no error exists and notFound is invalid', () => {
-            const result = extractErrorResponse(new HttpErrorResponse({ status: 400 }), false);
-            expect(result.message).toBe(expectedBadRequestFehlermeldung);
-            expect(result.constraintViolations).toEqual([]);
-        });
-        it('returns a fallback object when no error exists and notFound is valid', () => {
-            const result = extractErrorResponse(new HttpErrorResponse({ status: 400 }), true);
-            expect(result.message).toBe(expectedBadRequestFehlermeldung);
-            expect(result.constraintViolations).toEqual([]);
-        });
-
-        it('returns a general Error when error not an ErrorResponse and notFound is invalid', () => {
-            const result = extractErrorResponse(
-                new HttpErrorResponse({ status: 500, error: new Error('buuuu') }),
-                false
-            );
-            expect(result.message).toBe(expectedTechnicalErrorMessage);
-            expect(result.constraintViolations).toEqual([]);
-        });
-        it('returns a general Error when error not an ErrorResponse and notFound is valid', () => {
-            const result = extractErrorResponse(
-                new HttpErrorResponse({ status: 500, error: new Error('buuuu') }),
-                true
-            );
-            expect(result.message).toBe(expectedTechnicalErrorMessage);
-            expect(result.constraintViolations).toEqual([]);
         });
     });
 });

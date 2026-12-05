@@ -7,6 +7,6 @@ export const MkaAuthorizationActions = createActionGroup({
         ensureMkaAuthorizationLoaded: emptyProps(),
         loadMkaAuthorization: emptyProps(),
         mkaAuthorizationLoaded: props<{ user: User }>(),
-        loadMkaAuthorizationFailed: emptyProps(),
+        loadMkaAuthorizationFailed: props<{ error: Error }>(),
     },
 });

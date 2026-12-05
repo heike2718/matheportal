@@ -34,10 +34,12 @@ describe('mka-authorization.actions', () => {
     });
 
     it('should create the loadMkaAuthorizationFailed action', () => {
-        const action = MkaAuthorizationActions.loadMkaAuthorizationFailed();
+        const error = new Error('uiuiui');
+        const action = MkaAuthorizationActions.loadMkaAuthorizationFailed({ error });
 
         expect(action).toEqual({
             type: '[MKA Authorization] loadMkaAuthorizationFailed',
+            error,
         });
     });
 });

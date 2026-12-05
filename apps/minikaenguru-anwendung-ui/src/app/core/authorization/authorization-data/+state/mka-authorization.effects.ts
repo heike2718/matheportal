@@ -15,6 +15,7 @@ import { Router } from '@angular/router';
 import { MINIKAENGURU_BERECHTIGUNGSTYP } from '../../authorization-model';
 import { portalRoutes } from '@matheportal/portal-navigation';
 import { ensureWettbewerbGeladen } from '../../../wettbewerb/api/wettbewerb-store.events';
+import { mapToErrorContext } from '@matheportal/shared-utils';
 
 @Injectable()
 export class MkaAuthorizationEffects {
@@ -107,7 +108,7 @@ export class MkaAuthorizationEffects {
             exhaustMap(() =>
                 this.#httpService.loadMkaAuthorization().pipe(
                     map((user: User) => MkaAuthorizationActions.mkaAuthorizationLoaded({ user })),
-                    catchError(() => of(MkaAuthorizationActions.loadMkaAuthorizationFailed()))
+                    catchError(error => of(MkaAuthorizationActions.loadMkaAuthorizationFailed({ error })))
                 )
             )
         );
@@ -128,8 +129,9 @@ export class MkaAuthorizationEffects {
         () =>
             this.#actions.pipe(
                 ofType(MkaAuthorizationActions.loadMkaAuthorizationFailed),
-                tap(() => {
-                    this.#messagePublisher.publishError(TECHNISCHER_FEHLER_FEHLERMELDUNG);
+                tap(({ error }) => {
+                    const errorContext = mapToErrorContext(error, true);
+                    this.#messagePublisher.publishError(errorContext.message);
                 })
             ),
         { dispatch: false }
