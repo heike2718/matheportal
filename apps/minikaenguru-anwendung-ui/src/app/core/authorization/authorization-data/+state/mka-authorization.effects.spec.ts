@@ -16,6 +16,7 @@ import { MkaAuthorizationFacade } from '../../authorization-api/mka-authorizatio
 import { MinikaenguruEinstiegActions } from '../../../ablaufsteuerung/minikaenguru-einstieg.actions';
 import { ensureWettbewerbGeladen } from '../../../wettbewerb/api/wettbewerb-store.events';
 import { Router } from '@angular/router';
+import * as sharedUtils from '@matheportal/shared-utils';
 
 describe('MkaAuthorizationEffects tests', () => {
     let action$: Subject<Action>;
@@ -536,13 +537,15 @@ describe('MkaAuthorizationEffects tests', () => {
             action$.next(MkaAuthorizationActions.loadMkaAuthorization());
             const emitted = await promise;
 
-            expect(emitted).toEqual(MkaAuthorizationActions.loadMkaAuthorizationFailed());
+            expect(emitted).toEqual(
+                MkaAuthorizationActions.loadMkaAuthorizationFailed({ error: httpServerErrorResponse })
+            );
             expect(httpServiceMock.loadMkaAuthorization).toHaveBeenCalledTimes(1);
         });
     });
 
-    describe('loadMkaAuthorizationFailed$', () => {
-        it('publishes error when loadMkaAuthorizationFailed', async () => {
+    describe('mkaAuthorizationLoaded$', () => {
+        it('synchronizes the user when mkaAuthorizationLoaded', async () => {
             const user: User = {
                 anonym: false,
                 fullName: 'Full Name',
@@ -560,16 +563,41 @@ describe('MkaAuthorizationEffects tests', () => {
     });
 
     describe('loadMkaAuthorizationFailed$', () => {
-        it('publishes error when loadMkaAuthorizationFailed', async () => {
+        it('publishes an error when loadMkaAuthorizationFailed with httpStatus 0', async () => {
+            const httpError: HttpErrorResponse = new HttpErrorResponse({
+                status: 0,
+                statusText: 'spielt keine Rolle',
+            });
+
+            const expectedMessage =
+                'Es konnte keine Antwort vom Server empfangen werden. Bitte prüfen Sie Ihre Internetverbindung. Falls Sie gerade Daten geändert haben, prüfen Sie vor einem erneuten Versuch, ob Ihre Änderungen übernommen wurden.';
+
             const promise = firstValueFrom(effects.loadMkaAuthorizationFailed$);
 
-            action$.next(MkaAuthorizationActions.loadMkaAuthorizationFailed());
+            action$.next(MkaAuthorizationActions.loadMkaAuthorizationFailed({ error: httpError }));
             await promise;
 
             expect(messagePublisherMock.publishError).toHaveBeenCalledTimes(1);
-            expect(messagePublisherMock.publishError).toHaveBeenCalledWith(
-                'Es ist ein technischer Fehler aufgetreten. Bitte versuchen Sie es später erneut. Wenn Sie eine Mail senden, fügen Sie bitte wenn möglich einen Screenshot hinzu.'
-            );
+            expect(messagePublisherMock.publishError).toHaveBeenCalledWith(expectedMessage);
+        });
+
+        it('publishes an error when loadMkaAuthorizationFailed with httpStatus 404', async () => {
+            const httpError: HttpErrorResponse = new HttpErrorResponse({
+                status: 404,
+                statusText: 'spielt keine Rolle',
+            });
+
+            const expetedMessage =
+                'Die angeforderten Daten wurden nicht gefunden. ' +
+                'Möglicherweise wurden sie inzwischen von einer anderen berechtigten Person gelöscht.';
+
+            const promise = firstValueFrom(effects.loadMkaAuthorizationFailed$);
+
+            action$.next(MkaAuthorizationActions.loadMkaAuthorizationFailed({ error: httpError }));
+            await promise;
+
+            expect(messagePublisherMock.publishError).toHaveBeenCalledTimes(1);
+            expect(messagePublisherMock.publishError).toHaveBeenCalledWith(expetedMessage);
         });
     });
 });

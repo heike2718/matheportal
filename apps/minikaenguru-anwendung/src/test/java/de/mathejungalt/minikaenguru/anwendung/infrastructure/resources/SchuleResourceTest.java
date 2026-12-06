@@ -20,9 +20,8 @@ import de.mathejungalt.minikaenguru.anwendung.domain.generated.Person;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.Schule;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.SchuleWettbewerbskontext;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.Schulkollegium;
-import de.mathejungalt.minikaenguru.anwendung.domain.generated.Teilnahme;
+import de.mathejungalt.minikaenguru.anwendung.domain.generated.Schulteilnahme;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.Wettbewerb;
-import de.mathejungalt.minikaenguru.anwendung.domain.generated.Wettbewerbsdurchfuehrungsart;
 import de.mathejungalt.minikaenguru.anwendung.domain.wettbewerb.WettbewerbService;
 import de.mathejungalt.minikaenguru.anwendung.domain.wettbewerbsdurchfuehrende.UserDetails;
 import de.mathejungalt.minikaenguru.anwendung.infrastructure.authprovider.AuthproviderRestClient;
@@ -61,6 +60,7 @@ public class SchuleResourceTest {
 
     private static final String UUID_FRODO = "412b67dc-132f-465a-a3c3-468269e866cb";
     private static final String SCHULE_MIT_KLASSEN_FRODO = "R67URH8B";
+    private static final String SCHULE_KLEINJENA_FRODO = "DPTWA72Y";
 
     @InjectMock
     @RestClient
@@ -76,7 +76,7 @@ public class SchuleResourceTest {
     @TestSecurity(user = UUID_LEHRPERSON)
     void should_getWettbewerbskontext_work() {
 
-        final String schuleId = "G6307A5U";
+        final String schuleId = SCHULE_KLEINJENA_FRODO;
 
         final SchuleWettbewerbskontext result = given()
                 .accept(ContentType.JSON)
@@ -93,7 +93,7 @@ public class SchuleResourceTest {
 
         final Schule schule = result.getSchule();
 
-        assertAll(() -> assertEquals("Görlitz", schule.getOrt().getName()),
+        assertAll(() -> assertEquals("Naumburg", schule.getOrt().getName()),
                 () -> assertEquals(Anmeldestatus.MOEGLICH, result.getAnmeldestatus()),
                 () -> assertEquals(1, result.getTeilnahmerefs().size()),
                 () -> assertEquals(2020, result.getTeilnahmerefs().getFirst().getJahr()),
@@ -105,7 +105,7 @@ public class SchuleResourceTest {
     @Test
     void should_getWettbewerbskontext_return_401() {
 
-        final String schuleId = "G6307A5U";
+        final String schuleId = SCHULE_KLEINJENA_FRODO;
 
         given()
                 .accept(ContentType.JSON)
@@ -315,7 +315,7 @@ public class SchuleResourceTest {
         final Wettbewerb aktuellerWettbewerb = wettbewerbService.loadAktuellenWettbewerb();
 
         try {
-            final Teilnahme teilnahme = given()
+            final Schulteilnahme teilnahme = given()
                     .pathParam("schuleId", SCHULE_SANDRA_SATZ)
                     .queryParam("auswertungsart", auswertungsart)
                     .post("/aktuelle-teilnahme")
@@ -323,33 +323,32 @@ public class SchuleResourceTest {
                     .statusCode(201)
                     .and()
                     .extract()
-                    .as(Teilnahme.class);
+                    .as(Schulteilnahme.class);
 
             // assert
-            assertAll(() -> assertNotNull(teilnahme), () -> assertEquals(SCHULE_SANDRA_SATZ, teilnahme.getKuerzel()),
+            assertAll(() -> assertNotNull(teilnahme),
+                    () -> assertEquals(SCHULE_SANDRA_SATZ, teilnahme.getSchule().getKuerzel()),
                     () -> assertEquals(aktuellerWettbewerb.getJahr(), teilnahme.getJahr()),
                     () -> assertEquals(Auswertungsart.OFFLINE, teilnahme.getAuswertungsart()),
-                    () -> assertEquals(Wettbewerbsdurchfuehrungsart.SCHULE, teilnahme.getDurchfuehrungsart()),
                     () -> assertNull(teilnahme.getAngemeldetDurch()),
                     () -> assertEquals(0, teilnahme.getAnzahlKinder()),
                     () -> assertEquals(0, teilnahme.getAnzahlKlassen()),
                     () -> assertEquals(0, teilnahme.getAnzahlLoesungszettel()),
                     () -> assertNotNull(teilnahme.getAngemeldetAm()));
 
-            final Teilnahme aktuelleTeilnahme = given()
+            final Schulteilnahme aktuelleTeilnahme = given()
                     .pathParam("schuleId", SCHULE_SANDRA_SATZ)
                     .get("/aktuelle-teilnahme")
                     .then()
                     .statusCode(200)
                     .and()
                     .extract()
-                    .as(Teilnahme.class);
+                    .as(Schulteilnahme.class);
 
             assertAll(() -> assertNotNull(aktuelleTeilnahme),
-                    () -> assertEquals(SCHULE_SANDRA_SATZ, aktuelleTeilnahme.getKuerzel()),
+                    () -> assertEquals(SCHULE_SANDRA_SATZ, aktuelleTeilnahme.getSchule().getKuerzel()),
                     () -> assertEquals(aktuellerWettbewerb.getJahr(), aktuelleTeilnahme.getJahr()),
                     () -> assertEquals(Auswertungsart.OFFLINE, teilnahme.getAuswertungsart()),
-                    () -> assertEquals(Wettbewerbsdurchfuehrungsart.SCHULE, aktuelleTeilnahme.getDurchfuehrungsart()),
                     () -> assertNull(aktuelleTeilnahme.getAngemeldetDurch()),
                     () -> assertEquals(0, aktuelleTeilnahme.getAnzahlKinder()),
                     () -> assertEquals(0, aktuelleTeilnahme.getAnzahlKlassen()),
@@ -401,7 +400,7 @@ public class SchuleResourceTest {
                 .statusCode(200)
                 .and()
                 .extract()
-                .as(Teilnahme.class);
+                .as(Schulteilnahme.class);
     }
 
     @Test
@@ -510,7 +509,7 @@ public class SchuleResourceTest {
         given().pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO).get(pathNichtVorhandeneKlasse).then().statusCode(404);
 
         // nicht vorhandene Klasse umbenennen
-        KlasseRequest klasseNichtVorhandenRequest = new KlasseRequest().name("Elsterklasse");
+        KlasseRequest klasseNichtVorhandenRequest = new KlasseRequest().name("Elsterklasse").version(2);
         given()
                 .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
                 .contentType(ContentType.JSON)
@@ -527,7 +526,7 @@ public class SchuleResourceTest {
                 .statusCode(204);
 
         // erste Klasse anlegen
-        KlasseRequest klasseRequestTuxklasse = new KlasseRequest().name("Tuxklasse");
+        KlasseRequest klasseRequestTuxklasse = new KlasseRequest().name("Tuxklasse").version(0);
 
         Klasse tuxklasse = given()
                 .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
@@ -561,7 +560,7 @@ public class SchuleResourceTest {
         assertEquals("In dieser Schule gibt es bereits eine Klasse gleichen Namens.", errorResponse.getMessage());
 
         // zweite Klasse anlegen
-        KlasseRequest klasseRequestFuchsklasse = new KlasseRequest().name("Fuchsklasse");
+        KlasseRequest klasseRequestFuchsklasse = new KlasseRequest().name("Fuchsklasse").version(0);
 
         given()
                 .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
@@ -600,7 +599,7 @@ public class SchuleResourceTest {
                 () -> assertEquals(uuidTuxklasse, tuxklasseLoaded.getUuid()));
 
         // erste Klasse umbenennen - UK
-        KlasseRequest renameTuxklasseToFuchsklasse = new KlasseRequest().name("Fuchsklasse");
+        KlasseRequest renameTuxklasseToFuchsklasse = new KlasseRequest().name("Fuchsklasse").version(0);
         final ErrorResponse errorResponseRename = given()
                 .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
                 .contentType(ContentType.JSON)
@@ -615,7 +614,7 @@ public class SchuleResourceTest {
         assertEquals("In dieser Schule gibt es bereits eine Klasse gleichen Namens.", errorResponseRename.getMessage());
 
         // erste Klasse umbenennen
-        KlasseRequest renameTuxklasseToLuchsklasse = new KlasseRequest().name("Luchsklasse");
+        KlasseRequest renameTuxklasseToLuchsklasse = new KlasseRequest().name("Luchsklasse").version(0);
         final Klasse luchsKlasse = given()
                 .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
                 .contentType(ContentType.JSON)
@@ -629,6 +628,21 @@ public class SchuleResourceTest {
 
         assertAll(() -> assertEquals("Luchsklasse", luchsKlasse.getName()),
                 () -> assertEquals(uuidTuxklasse, luchsKlasse.getUuid()));
+
+        // erste Klasse umbenennen mit veralteter Version
+        KlasseRequest renameOlderVersionTuxklasse = new KlasseRequest().name("Entenklasse").version(0);
+        final ErrorResponse errorResponse2 = given()
+                .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
+                .contentType(ContentType.JSON)
+                .body(renameOlderVersionTuxklasse)
+                .put("/klassen/" + uuidTuxklasse)
+                .then()
+                .statusCode(409)
+                .and()
+                .extract()
+                .as(ErrorResponse.class);
+
+        assertEquals("Die Klasse wurde in der Zwischenzeit geändert.", errorResponse2.getMessage());
 
         // erste Klasse löschen
         given()
@@ -673,7 +687,7 @@ public class SchuleResourceTest {
     @Test
     @TestSecurity(user = UUID_FRODO)
     void should_klasseAnlegen_return_400() {
-        KlasseRequest klasseRequest = new KlasseRequest().name("Лисы");
+        KlasseRequest klasseRequest = new KlasseRequest().name("Лисы").version(0);
 
         final ErrorResponse errorResponse = given()
                 .pathParam("schuleId", "ÜÜÜ")
@@ -691,7 +705,7 @@ public class SchuleResourceTest {
 
     @Test
     void should_klasseAnlegen_return_401() {
-        KlasseRequest klasseRequest = new KlasseRequest().name("Füchse");
+        KlasseRequest klasseRequest = new KlasseRequest().name("Füchse").version(0);
 
         given()
                 .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
@@ -705,7 +719,7 @@ public class SchuleResourceTest {
     @Test
     @TestSecurity(user = UUID_FRODO)
     void should_klasseAnlegen_return_403() {
-        KlasseRequest klasseRequest = new KlasseRequest().name("Füchse");
+        KlasseRequest klasseRequest = new KlasseRequest().name("Füchse").version(0);
 
         given()
                 .pathParam("schuleId", SCHULE_RITA_REIHE)
@@ -767,7 +781,7 @@ public class SchuleResourceTest {
     @TestSecurity(user = UUID_FRODO)
     void should_klasseAendern_return_400() {
 
-        final KlasseRequest klasseRequest = new KlasseRequest().name("Лисы");
+        final KlasseRequest klasseRequest = new KlasseRequest().name("Лисы").version(0);
         given()
                 .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
                 .contentType(ContentType.JSON)
@@ -780,7 +794,7 @@ public class SchuleResourceTest {
     @Test
     void should_klasseAendern_return_401() {
 
-        final KlasseRequest klasseRequest = new KlasseRequest().name("Elsterklasse");
+        final KlasseRequest klasseRequest = new KlasseRequest().name("Elsterklasse").version(0);
         given()
                 .pathParam("schuleId", SCHULE_RITA_REIHE)
                 .contentType(ContentType.JSON)
@@ -794,7 +808,7 @@ public class SchuleResourceTest {
     @TestSecurity(user = UUID_FRODO)
     void should_klasseAendern_return_403() {
 
-        final KlasseRequest klasseRequest = new KlasseRequest().name("Elsterklasse");
+        final KlasseRequest klasseRequest = new KlasseRequest().name("Elsterklasse").version(0);
         given()
                 .pathParam("schuleId", SCHULE_RITA_REIHE)
                 .contentType(ContentType.JSON)

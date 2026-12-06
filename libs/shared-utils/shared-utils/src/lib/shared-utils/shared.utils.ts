@@ -6,6 +6,8 @@ import {
     ConstraintViolation,
     ErrorContext,
     ErrorResponse,
+    FACHLICHE_AUTH_FEHLERMELDUNG,
+    NETZWERKFEHLER_FEHLERMELDUNG,
     NOT_FOUND_FEHLERMELDUNG,
     PUBLIC_RESOURCE_LOAD_STATE,
     RESTRICTED_RESOURCE_LOAD_STATE,
@@ -105,45 +107,54 @@ export function mapToErrorContext(error: Error, notFoundIsAValidResponseStatus: 
     if (error.name === 'HttpErrorResponse') {
         const httpError = error as HttpErrorResponse;
         httpStatus = httpError.status;
-
-        switch (httpError.status) {
-            case HttpStatusCode.BadRequest:
-            case HttpStatusCode.Conflict:
-                errorResponse = extractErrorResponse(httpError, notFoundIsAValidResponseStatus);
-                break;
-            case HttpStatusCode.NotFound:
-                if (notFoundIsAValidResponseStatus) {
-                    errorResponse = { message: NOT_FOUND_FEHLERMELDUNG, constraintViolations: [] };
-                } else {
-                    errorResponse = {
-                        message: TECHNISCHER_FEHLER_FEHLERMELDUNG,
-                        constraintViolations: [],
-                    };
-                }
-                break;
-            case HttpStatusCode.Unauthorized:
-            case HttpStatusCode.Forbidden:
-                errorResponse = {
-                    message: 'Sie haben leider keine Berechtigung für diese Aktion.',
-                    constraintViolations: [],
-                };
-                break;
-            default:
-                errorResponse = {
-                    message: TECHNISCHER_FEHLER_FEHLERMELDUNG,
-                    constraintViolations: [],
-                };
-        }
+        errorResponse = extractErrorResponse(httpError, notFoundIsAValidResponseStatus);
     }
     const message = errorResponseToString(errorResponse);
     return { httpStatus, message };
 }
 
+/**
+ * Nur für Tests public. Bitte immer mapToErrorContext verwenden.
+ * @param error payload im HttpErrorResponse
+ * @param notFoundIsAValidResponseStatus boolean
+ * @returns ErrorResponse
+ */
 export function extractErrorResponse(error: HttpErrorResponse, notFoundIsAValidResponseStatus: boolean): ErrorResponse {
     const httpStatus = error.status;
     const theError = error.error;
-    if (!theError || !theError['constraintViolations'] || !theError['message']) {
+
+    if (theError) {
+        if (theError['constraintViolations']) {
+            return { message: theError['message'], constraintViolations: theError['constraintViolations'] };
+        } else {
+            switch (httpStatus) {
+                case 0:
+                    return { message: NETZWERKFEHLER_FEHLERMELDUNG, constraintViolations: [] };
+                case HttpStatusCode.BadRequest:
+                    return { message: BAD_REQUEST_FALLBACK_FEHLERMELDUNG, constraintViolations: [] };
+                case HttpStatusCode.Unauthorized:
+                case HttpStatusCode.Forbidden:
+                    return { message: FACHLICHE_AUTH_FEHLERMELDUNG, constraintViolations: [] };
+                case HttpStatusCode.NotFound:
+                    return notFoundIsAValidResponseStatus
+                        ? { message: NOT_FOUND_FEHLERMELDUNG, constraintViolations: [] }
+                        : { message: TECHNISCHER_FEHLER_FEHLERMELDUNG, constraintViolations: [] };
+                case HttpStatusCode.Conflict:
+                    return {
+                        message: theError['message'] ? theError['message'] : CONFLICT_FALLBACK_FEHLERMELDUNG,
+                        constraintViolations: [],
+                    };
+                default:
+                    return { message: TECHNISCHER_FEHLER_FEHLERMELDUNG, constraintViolations: [] };
+            }
+        }
+    } else {
         switch (httpStatus) {
+            case 0:
+                return { message: NETZWERKFEHLER_FEHLERMELDUNG, constraintViolations: [] };
+            case HttpStatusCode.Unauthorized:
+            case HttpStatusCode.Forbidden:
+                return { message: FACHLICHE_AUTH_FEHLERMELDUNG, constraintViolations: [] };
             case HttpStatusCode.BadRequest:
                 return { message: BAD_REQUEST_FALLBACK_FEHLERMELDUNG, constraintViolations: [] };
             case HttpStatusCode.NotFound:
@@ -151,10 +162,12 @@ export function extractErrorResponse(error: HttpErrorResponse, notFoundIsAValidR
                     ? { message: NOT_FOUND_FEHLERMELDUNG, constraintViolations: [] }
                     : { message: TECHNISCHER_FEHLER_FEHLERMELDUNG, constraintViolations: [] };
             case HttpStatusCode.Conflict:
-                return { message: CONFLICT_FALLBACK_FEHLERMELDUNG, constraintViolations: [] };
+                return {
+                    message: CONFLICT_FALLBACK_FEHLERMELDUNG,
+                    constraintViolations: [],
+                };
+            default:
+                return { message: TECHNISCHER_FEHLER_FEHLERMELDUNG, constraintViolations: [] };
         }
-        return { message: TECHNISCHER_FEHLER_FEHLERMELDUNG, constraintViolations: [] };
     }
-
-    return { message: theError['message'], constraintViolations: theError['constraintViolations'] };
 }

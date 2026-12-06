@@ -1,0 +1,116 @@
+@use 'mp-theme' as mp-theme;
+
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.mka-klasse-card {
+    @include mp-theme.mp-body-default;
+    @include mp-theme.mp-card-surface(minikaenguru);
+
+    display: flex;
+    flex-direction: column;
+    gap: mp-theme.$mp-space-4;
+    width: 100%;
+    padding: mp-theme.$mp-space-4;
+
+    &__header {
+        display: flex;
+        flex-direction: column;
+        gap: mp-theme.$mp-space-1;
+        min-width: 0;
+    }
+
+    &__name {
+        @include mp-theme.mp-card-title-compact;
+
+        margin: 0;
+        color: mp-theme.mp-brand(minikaenguru);
+        overflow-wrap: anywhere;
+    }
+
+    &__summary {
+        @include mp-theme.mp-body-small;
+
+        display: flex;
+        flex-wrap: wrap;
+        gap: mp-theme.$mp-space-1 mp-theme.$mp-space-2;
+        margin: 0;
+        color: mp-theme.$mp-color-text-muted;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+
+    &__status {
+        display: flex;
+        flex-direction: column;
+        gap: mp-theme.$mp-space-2;
+        min-width: 0;
+        color: mp-theme.$mp-color-text-muted;
+
+        &--complete {
+            color: mp-theme.mp-brand(minikaenguru);
+        }
+    }
+
+    &__progress {
+        // Komponentenspezifische Balkenhöhe, unabhängig von Abständen.
+        height: 0.5rem;
+        overflow: hidden;
+        border-radius: mp-theme.$mp-radius-s;
+        background-color: mp-theme.$mp-color-surface-subtle;
+    }
+
+    &__progress-fill {
+        height: 100%;
+        border-radius: inherit;
+        background-color: currentcolor;
+    }
+
+    &__status-text {
+        @include mp-theme.mp-body-small;
+
+        display: flex;
+        align-items: center;
+        gap: mp-theme.$mp-space-2;
+        min-height: mp-theme.$mp-icon-size-s;
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+
+    &__status-icon,
+    &__action-icon {
+        @include mp-theme.mp-icon-size(mp-theme.$mp-icon-size-s);
+    }
+
+    &__actions {
+        @include mp-theme.mp-action-group;
+    }
+
+    &__action {
+        @include mp-theme.mp-action-secondary(minikaenguru);
+
+        &--danger {
+            &:not(:disabled) {
+                color: mp-theme.mp-warn-text();
+                border-color: mp-theme.mp-warn-border();
+            }
+
+            @media (hover: hover) {
+                &:hover:not(:disabled) {
+                    background-color: mp-theme.mp-warn-background();
+                }
+            }
+
+            &:active:not(:disabled) {
+                background-color: mp-theme.mp-warn-background();
+            }
+
+            &:focus-visible {
+                outline-color: mp-theme.mp-warn-border();
+            }
+        }
+    }
+}

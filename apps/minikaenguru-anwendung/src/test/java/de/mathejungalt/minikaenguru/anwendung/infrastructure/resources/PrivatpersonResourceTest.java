@@ -12,13 +12,11 @@ import io.quarkus.test.junit.TestProfile;
 import io.quarkus.test.security.TestSecurity;
 
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.Anmeldestatus;
-import de.mathejungalt.minikaenguru.anwendung.domain.generated.Auswertungsart;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.ErrorResponse;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.PrivatpersonWettbewerbskontext;
-import de.mathejungalt.minikaenguru.anwendung.domain.generated.Teilnahme;
+import de.mathejungalt.minikaenguru.anwendung.domain.generated.Privatteilnahme;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.TeilnahmeReferenz;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.Wettbewerb;
-import de.mathejungalt.minikaenguru.anwendung.domain.generated.Wettbewerbsdurchfuehrungsart;
 import de.mathejungalt.minikaenguru.anwendung.domain.wettbewerb.WettbewerbService;
 import de.mathejungalt.minikaenguru.anwendung.infrastructure.test.CleanupTestDataDao;
 import de.mathejungalt.minikaenguru.anwendung.infrastructure.test.MockAugmentSessionTestProfile;
@@ -30,7 +28,6 @@ import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 @QuarkusTest
 @TestHTTPEndpoint(PrivatpersonResource.class)
@@ -97,41 +94,33 @@ public class PrivatpersonResourceTest {
         final Wettbewerb aktuellerWettbewerb = wettbewerbService.loadAktuellenWettbewerb();
 
         try {
-            final Teilnahme teilnahme = given()
+            final Privatteilnahme teilnahme = given()
                     .post("/aktuelle-teilnahme")
                     .then()
                     .statusCode(201)
                     .and()
                     .extract()
-                    .as(Teilnahme.class);
+                    .as(Privatteilnahme.class);
 
             // assert
             assertAll(() -> assertNotNull(teilnahme), () -> assertEquals(KUERZEL_LEO_LEMMA, teilnahme.getKuerzel()),
                     () -> assertEquals(aktuellerWettbewerb.getJahr(), teilnahme.getJahr()),
-                    () -> assertEquals(Auswertungsart.ONLINE, teilnahme.getAuswertungsart()),
-                    () -> assertEquals(Wettbewerbsdurchfuehrungsart.PRIVAT, teilnahme.getDurchfuehrungsart()),
-                    () -> assertNull(teilnahme.getAngemeldetDurch()),
                     () -> assertEquals(0, teilnahme.getAnzahlKinder()),
-                    () -> assertEquals(0, teilnahme.getAnzahlKlassen()),
                     () -> assertEquals(0, teilnahme.getAnzahlLoesungszettel()),
                     () -> assertNotNull(teilnahme.getAngemeldetAm()));
 
-            final Teilnahme aktuelleTeilnahme = given()
+            final Privatteilnahme aktuelleTeilnahme = given()
                     .get("/aktuelle-teilnahme")
                     .then()
                     .statusCode(200)
                     .and()
                     .extract()
-                    .as(Teilnahme.class);
+                    .as(Privatteilnahme.class);
 
             assertAll(() -> assertNotNull(aktuelleTeilnahme),
                     () -> assertEquals(KUERZEL_LEO_LEMMA, aktuelleTeilnahme.getKuerzel()),
                     () -> assertEquals(aktuellerWettbewerb.getJahr(), aktuelleTeilnahme.getJahr()),
-                    () -> assertEquals(Auswertungsart.ONLINE, aktuelleTeilnahme.getAuswertungsart()),
-                    () -> assertEquals(Wettbewerbsdurchfuehrungsart.PRIVAT, aktuelleTeilnahme.getDurchfuehrungsart()),
-                    () -> assertNull(aktuelleTeilnahme.getAngemeldetDurch()),
                     () -> assertEquals(0, aktuelleTeilnahme.getAnzahlKinder()),
-                    () -> assertEquals(0, aktuelleTeilnahme.getAnzahlKlassen()),
                     () -> assertEquals(0, aktuelleTeilnahme.getAnzahlLoesungszettel()),
                     () -> assertNotNull(aktuelleTeilnahme.getAngemeldetAm()));
 

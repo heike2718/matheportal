@@ -14,7 +14,7 @@ import de.mathejungalt.minikaenguru.anwendung.domain.generated.Auswertungsart;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.KlasseRequest;
 import de.mathejungalt.minikaenguru.anwendung.domain.schule.SchuleService;
 import de.mathejungalt.minikaenguru.anwendung.domain.shared.PatternConstants;
-import de.mathejungalt.minikaenguru.anwendung.domain.teilnahmen.TeilnahmenService;
+import de.mathejungalt.minikaenguru.anwendung.domain.teilnahmen.SchulteilnahmeService;
 import de.mathejungalt.minikaenguru.anwendung.infrastructure.generated.SchuleApi;
 
 /**
@@ -27,7 +27,7 @@ public class SchuleResource implements SchuleApi {
     SchuleService schuleService;
 
     @Inject
-    TeilnahmenService teilnahmenService;
+    SchulteilnahmeService schulteilnahmeService;
 
     @Override
     public Response getWettbewerbskontextSchule(@Pattern(regexp = PatternConstants.REGEXP_KUERZEL)
@@ -38,7 +38,7 @@ public class SchuleResource implements SchuleApi {
     @Override
     public Response loadAktuelleSchulteilnahme(@Pattern(regexp = PatternConstants.REGEXP_KUERZEL)
     @Size(max = PatternConstants.MAX_SIZE_KUERZEL_SCHULKATALOG) final String schuleId) {
-        return Response.ok(teilnahmenService.loadAktuelleSchulteilnahme(schuleId)).build();
+        return Response.ok(schulteilnahmeService.loadAktuelleSchulteilnahme(schuleId)).build();
     }
 
     @Override
@@ -60,7 +60,7 @@ public class SchuleResource implements SchuleApi {
             @NotNull final Auswertungsart auswertungsart) {
         return Response
                 .status(Status.CREATED)
-                .entity(teilnahmenService.schulteilnahmeAnlegen(schuleId, auswertungsart))
+                .entity(schulteilnahmeService.schulteilnahmeAnlegen(schuleId, auswertungsart))
                 .build();
     }
 

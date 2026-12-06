@@ -95,10 +95,7 @@ describe('DashboardPrivatComponent', () => {
         });
         it('should show the title and the subtitle', () => {
             const titleDe = fixture.debugElement.query(By.css('[data-testid="aktueller-wettbewerb-title"]'));
-            expect(titleDe.nativeElement.textContent.trim()).toBe('Aktueller Wettbewerb');
-
-            const subtitleDe = fixture.debugElement.query(By.css('[data-testid="aktueller-wettbewerb-subtitle"]'));
-            expect(subtitleDe.nativeElement.textContent.trim()).toBe('Minikänguru 2026');
+            expect(titleDe.nativeElement.textContent.trim()).toBe('Aktueller Wettbewerb - 2026');
         });
         it('should show anmeldungsbeginn when anmeldung noch nicht möglich', () => {
             const aktuellerWettbewerbskontext: PrivatpersonWettbewerbskontext = {

@@ -7,9 +7,9 @@ import { userLoggedOut } from '@matheportal/auth-api';
 import { lehrpersonBerechtigungVerweigert } from '../../../lehrperson/api/lehrperson-store.events';
 import { SchuleWettbewerbskontext, Schulkollegium } from '../../model/schule.model';
 import { ANMELDESTATUS } from '../../../core/model/wettbewerbskontext.model';
-import { Teilnahme } from '../../../teilnahme/model/teilnahme.model';
 import { DURCHFUEHRUNGSART } from '../../../core/wettbewerbsdurchfuehrende/model/wettbewerbsdurchfuehrende.model';
-import { teilnahmeAngemeldet } from '../../../teilnahme/api/teilnahme-store.events';
+import { schulteilnahmeAngemeldet } from '../../../teilnahmen/schulteilnahme/api/schulteilnahme-store.events';
+import { Schulteilnahme } from '../../../teilnahmen/schulteilnahme/model/schulteilnahme.model';
 
 describe('schulenReducer', () => {
     const orte: Ort[] = [
@@ -346,15 +346,14 @@ describe('schulenReducer', () => {
     });
 
     describe('teilnahmeAngemeldet', () => {
-        const teilnahme: Teilnahme = {
+        const teilnahme: Schulteilnahme = {
             angemeldetAm: '27.02.2026',
             anzahlKinder: 56,
             anzahlKlassen: 2,
             anzahlLoesungszettel: 14,
             auswertungsart: 'ONLINE',
-            durchfuehrungsart: DURCHFUEHRUNGSART.schule,
             jahr: 2026,
-            kuerzel: 'SCHULE-1',
+            schule: schulen[0],
         };
 
         it('should return the previous state when wettbewerbskontext undefined', () => {
@@ -364,7 +363,7 @@ describe('schulenReducer', () => {
                 schulkollegiumLoadState: 'not-loaded',
             };
 
-            const state = schulenFeature.reducer(previousState, teilnahmeAngemeldet({ teilnahme }));
+            const state = schulenFeature.reducer(previousState, schulteilnahmeAngemeldet({ teilnahme }));
 
             expect(state).toBe(previousState);
         });
@@ -379,7 +378,7 @@ describe('schulenReducer', () => {
                 schulkollegiumLoadState: 'not-loaded',
             };
 
-            const state = schulenFeature.reducer(previousState, teilnahmeAngemeldet({ teilnahme }));
+            const state = schulenFeature.reducer(previousState, schulteilnahmeAngemeldet({ teilnahme }));
 
             expect(state).toEqual({
                 wettbewerbskontextLoadState: 'loaded',
@@ -407,7 +406,7 @@ describe('schulenReducer', () => {
                 schulkollegiumLoadState: 'not-loaded',
             };
 
-            const state = schulenFeature.reducer(previousState, teilnahmeAngemeldet({ teilnahme }));
+            const state = schulenFeature.reducer(previousState, schulteilnahmeAngemeldet({ teilnahme }));
 
             expect(state).toEqual({
                 wettbewerbskontextLoadState: 'loaded',
@@ -428,21 +427,26 @@ describe('schulenReducer', () => {
                     ...wettbewerbskontext,
                     schule: schulen[1],
                     kollegen: [],
-                    teilnahmerefs: [],
-                    anmeldestatus: ANMELDESTATUS.moeglich,
+                    teilnahmerefs: [
+                        {
+                            jahr: 2026,
+                            teilnahmenummer: 'SCHULE-2',
+                        },
+                    ],
+                    anmeldestatus: ANMELDESTATUS.bereitsAngemeldet,
                 },
                 wettbewerbskontextLoadState: 'loaded',
                 schulkollegiumLoadState: 'not-loaded',
             };
 
-            const teilnahmeAndereSchule: Teilnahme = {
+            const teilnahmeAndereSchule: Schulteilnahme = {
                 ...teilnahme,
-                kuerzel: schulen[0].kuerzel,
+                schule: schulen[0],
             };
 
             const state = schulenFeature.reducer(
                 previousState,
-                teilnahmeAngemeldet({ teilnahme: teilnahmeAndereSchule })
+                schulteilnahmeAngemeldet({ teilnahme: teilnahmeAndereSchule })
             );
 
             expect(state).toBe(previousState);

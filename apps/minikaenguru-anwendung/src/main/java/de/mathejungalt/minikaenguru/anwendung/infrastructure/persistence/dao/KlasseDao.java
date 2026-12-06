@@ -70,8 +70,8 @@ public class KlasseDao {
      * @param entity KlasseEntity
      */
     @Transactional
-    public void updateKlasse(final KlasseEntity entity) {
-        this.entityManager.merge(entity);
+    public KlasseEntity updateKlasse(final KlasseEntity entity) {
+        return this.entityManager.merge(entity);
     }
 
     /**

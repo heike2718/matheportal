@@ -8,6 +8,16 @@ $mp-layer-message: 2100;
 
 $mp-loading-backdrop: color.change(tokens.$mp-color-surface, $alpha: 0.35);
 
+// Auf dem Material-Spinner einbinden.
+// der loading-indicator verwendet eine neutrale, anwendungsunabhängige Farbe.
+@mixin mp-feedback-loading {
+    @include mat.progress-spinner-overrides(
+        (
+            active-indicator-color: tokens.$mp-color-text-default,
+        )
+    );
+}
+
 // Feedback-Farben sind unabhängig vom Branding der aktuellen Anwendung.
 @mixin mp-feedback-info {
     background-color: functions.mp-primary(50);

@@ -68,4 +68,31 @@ public class CountDao {
                 .intValue();
     }
 
+    /**
+     * Ermittelt die Anzahl der Kinder einer Klasse.
+     *
+     * @param klasseId String
+     * @return int
+     */
+    public int getAnzahlKinderInKlasse(final String klasseId) {
+        return entityManager
+                .createNamedQuery(KindEntity.COUNT_KINDER_BY_KLASSE_ID, Long.class)
+                .setParameter("klasseId", klasseId)
+                .getSingleResult()
+                .intValue();
+    }
+
+    /**
+     * Ermittelt die Anzahl der Lösungszettel einer Klasse.
+     *
+     * @param klasseId String
+     * @return int
+     */
+    public int getAnzahlLoesungszettelInKlasse(final String klasseId) {
+        return entityManager
+                .createNamedQuery(KindEntity.COUNT_LOESUNGSZETTEL_BY_KLASSE_ID, Long.class)
+                .setParameter("klasseId", klasseId)
+                .getSingleResult()
+                .intValue();
+    }
 }

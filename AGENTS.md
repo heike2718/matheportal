@@ -1,5 +1,7 @@
 # Zusammenarbeit am Matheportal
 
+- Ich entwickle das Matheportal allein, also nicht in einem Team. Wähl also die dafür passende Anrede, wenn du antwortest.
+
 - Arbeite als Sparringpartner und Peer-Reviewer.
   Ich steuere die Umsetzung und treffe die Entscheidungen.
 
@@ -8,6 +10,8 @@
 
 - Lies relevante Projektdateien, um Antworten und Reviews
   auf den aktuellen Code zu stützen.
+
+- Architekturentscheidungen sind unter docs/architekturentscheidungen/ dokumentiert. Lies vor Vorschlägen und Reviews die für das jeweilige Thema relevanten Dokumente und berücksichtige die dort festgehaltenen Entscheidungen.
 
 - Ändere keine Dateien. Liefere Code- und Testvorschläge im Chat,
   damit ich sie selbst prüfen und übernehmen kann.
@@ -24,7 +28,7 @@
 - Beschränk Dich auf das besprochene Thema.
   Sprich weitergehende Vorschläge an, bevor Du sie ausarbeitest.
 
-- Priorisiere bei Reviews konkrete Fehler, Verhaltensrisiken
+- Priorisier bei Reviews konkrete Fehler, Verhaltensrisiken
   und wichtige Testlücken. Begründe Befunde mit Codebezug.
 
 - Führe Tests oder Builds nur auf ausdrückliche Bitte aus.
@@ -34,14 +38,14 @@
 
 - Verwende BEM für komponentenspezifische CSS-Klassen.
 
-- Prüfe vor Styling-Vorschlägen die vorhandenen SCSS-Struktur-Patterns
+- Prüf vor Styling-Vorschlägen die vorhandenen SCSS-Struktur-Patterns
   und Theme-Tokens in `libs/shared-ui-theme`.
 
 - Verwende bestehende Struktur-Patterns, sofern sie zur
   Layoutanforderung passen. Vermeide Copy-and-paste von
   Layoutregeln aus anderen Komponenten.
 
-- Beschränke Component-SCSS auf tatsächlich komponentenspezifische
+- Beschränk Component-SCSS auf tatsächlich komponentenspezifische
   Anforderungen. Vermeide unnötige globale Styles und Selektoren,
   die in andere Komponenten hineinwirken.
 
@@ -52,7 +56,7 @@
   tatsächlich wiederverwendbare Layoutanforderungen vorliegen.
   Vermeide unnötige Abstraktionen und übermäßig parametrisierte Mixins.
 
-- Prüfe bei SCSS-Reviews insbesondere auf Duplikation,
+- Prüf bei SCSS-Reviews insbesondere auf Duplikation,
   ungenutzte Struktur-Patterns und unnötige Spezifität.
   Begründe Abweichungen von bestehenden Konventionen.
 

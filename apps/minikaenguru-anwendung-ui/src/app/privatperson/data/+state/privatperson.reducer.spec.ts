@@ -5,9 +5,8 @@ import { initialPrivatpersonState, privatpersonFeature, PrivatpersonState } from
 import { userLoggedOut } from '@matheportal/auth-api';
 import { PrivatpersonActions } from './privatperson.actions';
 import { ANMELDESTATUS } from '../../../core/model/wettbewerbskontext.model';
-import { teilnahmeAngemeldet } from '../../../teilnahme/api/teilnahme-store.events';
-import { Teilnahme } from '../../../teilnahme/model/teilnahme.model';
-import { DURCHFUEHRUNGSART } from '../../../core/wettbewerbsdurchfuehrende/model/wettbewerbsdurchfuehrende.model';
+import { privatteilnahmeAngemeldet } from '../../../teilnahmen/privatteilnahme/api/privatteilnahme-store.events';
+import { Privatteilnahme } from '../../../teilnahmen/privatteilnahme/model/privatteilnahme.model';
 
 describe('privatpersonReducer', () => {
     const wettbewerbskontext: PrivatpersonWettbewerbskontext = {
@@ -166,13 +165,10 @@ describe('privatpersonReducer', () => {
     });
 
     describe('teilnahmeAngemeldet', () => {
-        const teilnahme: Teilnahme = {
+        const teilnahme: Privatteilnahme = {
             angemeldetAm: '27.02.2026',
             anzahlKinder: 56,
-            anzahlKlassen: 0,
             anzahlLoesungszettel: 14,
-            auswertungsart: 'ONLINE',
-            durchfuehrungsart: DURCHFUEHRUNGSART.privat,
             jahr: 2026,
             kuerzel: 'P123456789',
         };
@@ -183,7 +179,7 @@ describe('privatpersonReducer', () => {
                 wettbewerbskontextLoadState: 'not-loaded',
             };
 
-            const state = privatpersonFeature.reducer(previousState, teilnahmeAngemeldet({ teilnahme }));
+            const state = privatpersonFeature.reducer(previousState, privatteilnahmeAngemeldet({ teilnahme }));
 
             expect(state).toBe(previousState);
         });
@@ -197,7 +193,7 @@ describe('privatpersonReducer', () => {
                 wettbewerbskontextLoadState: 'loaded',
             };
 
-            const state = privatpersonFeature.reducer(previousState, teilnahmeAngemeldet({ teilnahme }));
+            const state = privatpersonFeature.reducer(previousState, privatteilnahmeAngemeldet({ teilnahme }));
 
             expect(state).toEqual({
                 wettbewerbskontextLoadState: 'loaded',
@@ -220,7 +216,7 @@ describe('privatpersonReducer', () => {
                 wettbewerbskontextLoadState: 'loaded',
             };
 
-            const state = privatpersonFeature.reducer(previousState, teilnahmeAngemeldet({ teilnahme }));
+            const state = privatpersonFeature.reducer(previousState, privatteilnahmeAngemeldet({ teilnahme }));
 
             expect(state).toEqual({
                 wettbewerbskontextLoadState: 'loaded',
