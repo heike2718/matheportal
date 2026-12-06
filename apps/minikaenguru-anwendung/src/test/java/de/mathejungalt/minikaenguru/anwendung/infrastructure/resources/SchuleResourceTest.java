@@ -60,6 +60,7 @@ public class SchuleResourceTest {
 
     private static final String UUID_FRODO = "412b67dc-132f-465a-a3c3-468269e866cb";
     private static final String SCHULE_MIT_KLASSEN_FRODO = "R67URH8B";
+    private static final String SCHULE_KLEINJENA_FRODO = "DPTWA72Y";
 
     @InjectMock
     @RestClient
@@ -75,7 +76,7 @@ public class SchuleResourceTest {
     @TestSecurity(user = UUID_LEHRPERSON)
     void should_getWettbewerbskontext_work() {
 
-        final String schuleId = "G6307A5U";
+        final String schuleId = SCHULE_KLEINJENA_FRODO;
 
         final SchuleWettbewerbskontext result = given()
                 .accept(ContentType.JSON)
@@ -92,7 +93,7 @@ public class SchuleResourceTest {
 
         final Schule schule = result.getSchule();
 
-        assertAll(() -> assertEquals("Görlitz", schule.getOrt().getName()),
+        assertAll(() -> assertEquals("Naumburg", schule.getOrt().getName()),
                 () -> assertEquals(Anmeldestatus.MOEGLICH, result.getAnmeldestatus()),
                 () -> assertEquals(1, result.getTeilnahmerefs().size()),
                 () -> assertEquals(2020, result.getTeilnahmerefs().getFirst().getJahr()),
@@ -104,7 +105,7 @@ public class SchuleResourceTest {
     @Test
     void should_getWettbewerbskontext_return_401() {
 
-        final String schuleId = "G6307A5U";
+        final String schuleId = SCHULE_KLEINJENA_FRODO;
 
         given()
                 .accept(ContentType.JSON)
