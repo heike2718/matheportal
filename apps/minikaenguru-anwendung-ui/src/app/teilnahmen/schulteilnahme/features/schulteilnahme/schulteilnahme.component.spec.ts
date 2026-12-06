@@ -352,7 +352,7 @@ describe('SchulteilnahmeComponent', () => {
     it('should call alleKlassenLoeschenRequested when the KlassenListComponent emits alleKlassenLoeschen', () => {
         ngMocks.output(getKlassenList(), 'alleKlassenLoeschen').emit();
 
-        expect(schulteilnahmeFacadeMock.alleKlassenLoeschenRequested).toHaveBeenCalledExactlyOnceWith();
+        expect(schulteilnahmeFacadeMock.alleKlassenLoeschenRequested).toHaveBeenCalledExactlyOnceWith('S1234567');
     });
 
     it('should call the upload handler when the KlassenListComponent emits klassenlisteHochladen', () => {

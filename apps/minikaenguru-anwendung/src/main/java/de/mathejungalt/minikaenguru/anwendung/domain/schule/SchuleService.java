@@ -312,7 +312,7 @@ public final class SchuleService {
 
         final KlasseEntity entity = klasseDao.findKlasseByPrimaryKey(klasseId);
 
-        if (entity == null) {
+        if (entity == null || !schuleId.equals(entity.getSchulkuerzel())) {
             throw new ResourceNotFoundException("Diese Klasse gibt es nicht");
         }
 

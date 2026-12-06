@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, Injector } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, exhaustMap, filter, map, of, switchMap, tap, withLatestFrom } from 'rxjs';
 import { MESSAGE_PUBLISHER } from '@matheportal/error-handling-api';
@@ -30,6 +30,7 @@ import { KlasseDialogComponent } from '../../features/klasse-dialog/klasse-dialo
 import { ErrorContext } from '@matheportal/shared-model';
 import { ConfirmDialogData, ConfirmDialogOutcome } from '@matheportal/shared-components-model';
 import { ConfirmDialogComponent } from '@matheportal/shared-components-ui';
+import { HttpStatusCode } from '@angular/common/http';
 
 @Injectable()
 export class SchulteilnahmeEffects {
@@ -38,6 +39,7 @@ export class SchulteilnahmeEffects {
     #messagePublisher = inject(MESSAGE_PUBLISHER);
     #router = inject(Router);
     #store = inject(Store);
+    #injector = inject(Injector);
     #dialog = inject(Dialog);
 
     readonly ensureSchulteilnahmeGeladen$ = createEffect(() =>
@@ -155,6 +157,24 @@ export class SchulteilnahmeEffects {
                 )
             )
         )
+    );
+
+    readonly klassenLadenFailed$ = createEffect(
+        () =>
+            this.#actions.pipe(
+                ofType(SchulteilnahmeActions.klassenLadenFailed),
+                tap(action => {
+                    const errorContext = mapToErrorContext(action.error, false);
+                    switch (errorContext.httpStatus) {
+                        case HttpStatusCode.Unauthorized:
+                        case HttpStatusCode.NotFound:
+                            break;
+                        default:
+                            this.#messagePublisher.publishError(errorContext.message);
+                    }
+                })
+            ),
+        { dispatch: false }
     );
 
     readonly schulteilnahmeAnmelden$ = createEffect(() =>
@@ -389,6 +409,7 @@ export class SchulteilnahmeEffects {
                 const dialogRef = this.#dialog.open<ConfirmDialogOutcome, ConfirmDialogData, ConfirmDialogComponent>(
                     ConfirmDialogComponent,
                     {
+                        injector: this.#injector,
                         width: '800px',
                         maxWidth: 'calc(100vw - 24px)',
                         maxHeight: 'calc(100dvh - 24px)',
@@ -482,6 +503,7 @@ export class SchulteilnahmeEffects {
                 const dialogRef = this.#dialog.open<ConfirmDialogOutcome, ConfirmDialogData, ConfirmDialogComponent>(
                     ConfirmDialogComponent,
                     {
+                        injector: this.#injector,
                         width: '800px',
                         maxWidth: 'calc(100vw - 24px)',
                         maxHeight: 'calc(100dvh - 24px)',

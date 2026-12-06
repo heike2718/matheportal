@@ -10,6 +10,7 @@ import {
 } from '../data/+state/schulteilnahme.selectors';
 import { SchulteilnahmeActions } from '../data/+state/schulteilnahme.actions';
 import { Klasse, Schulteilnahme } from '../model/schulteilnahme.model';
+import { Schule } from '../../../core/model/schulkatalog.model';
 
 describe('TeilnahmeFacade', () => {
     const teilnahme: Schulteilnahme = {
@@ -217,6 +218,31 @@ describe('TeilnahmeFacade', () => {
 
             expect(dispatchSpy).toHaveBeenCalledTimes(1);
             expect(dispatchSpy).toHaveBeenCalledWith(SchulteilnahmeActions.klasseAendernRequested({ klasse }));
+        });
+
+        it('should dispatch the correct action on klasseLoeschenRequested', () => {
+            const klasse: Klasse = {
+                name: 'Tuxklasse',
+                schulkuerzel: 'S1234567',
+                uuid: 'abcdef',
+                anzahlKinder: 0,
+                anzahlLoesungszettel: 0,
+                version: 0,
+            };
+
+            facade.klasseLoeschenRequested(klasse);
+
+            expect(dispatchSpy).toHaveBeenCalledTimes(1);
+            expect(dispatchSpy).toHaveBeenCalledWith(SchulteilnahmeActions.klasseLoeschenRequested({ klasse }));
+        });
+
+        it('should dispatch the correct action on klasseLoeschenRequested', () => {
+            facade.alleKlassenLoeschenRequested('S1234567');
+
+            expect(dispatchSpy).toHaveBeenCalledTimes(1);
+            expect(dispatchSpy).toHaveBeenCalledWith(
+                SchulteilnahmeActions.alleKlassenLoeschenRequested({ schulkuerzel: 'S1234567' })
+            );
         });
     });
 });

@@ -46,7 +46,12 @@ export class SchulteilnahmeComponent {
     }
 
     onAlleKlassenLoeschen(): void {
-        this.#schulteilnahmeFacade.alleKlassenLoeschenRequested();
+        const teilnahme = this.teilnahme();
+
+        if (teilnahme === undefined) {
+            return;
+        }
+        this.#schulteilnahmeFacade.alleKlassenLoeschenRequested(teilnahme.schule.kuerzel);
     }
 
     onKlassenlisteHochladen(): void {

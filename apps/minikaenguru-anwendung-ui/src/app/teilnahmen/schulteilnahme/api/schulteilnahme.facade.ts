@@ -14,6 +14,7 @@ import {
 } from '../data/+state/schulteilnahme.selectors';
 import { SchulteilnahmeActions } from '../data/+state/schulteilnahme.actions';
 import { Klasse } from '../model/schulteilnahme.model';
+import { Schule } from '../../../core/model/schulkatalog.model';
 
 @Injectable()
 export class SchulteilnahmeFacade {
@@ -72,10 +73,10 @@ export class SchulteilnahmeFacade {
     }
 
     public klasseLoeschenRequested(klasse: Klasse): void {
-        console.log('jetzt klasseLoeschenRequested mit Klasse ' + klasse.name + ' dispatchen');
+        this.#store.dispatch(SchulteilnahmeActions.klasseLoeschenRequested({ klasse }));
     }
 
-    public alleKlassenLoeschenRequested(): void {
-        console.log('action dispatchen, der einen Warndialog öffnet und ggf. das Löschen orchestriert');
+    public alleKlassenLoeschenRequested(schulkuerzel: string): void {
+        this.#store.dispatch(SchulteilnahmeActions.alleKlassenLoeschenRequested({ schulkuerzel }));
     }
 }

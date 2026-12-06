@@ -411,6 +411,54 @@ describe('SchulteilnahmeEffects: Klassen', () => {
         });
     });
 
+    describe('klassenLadenFailed$', () => {
+        it('should be configured not to dispatch actions', () => {
+            const metadata = getEffectsMetadata(context.effects);
+
+            expect(metadata.klassenLadenFailed$?.dispatch).toBe(false);
+        });
+
+        it.each([
+            {
+                name: 'forbidden',
+                error: fehler.http403,
+                message: 'Sie haben leider keine Berechtigung für diese Aktion.',
+            },
+            { name: 'server error', error: fehler.http500, message: TECHNISCHER_FEHLER_FEHLERMELDUNG },
+            { name: 'unexpected', error: fehler.unexpected, message: TECHNISCHER_FEHLER_FEHLERMELDUNG },
+        ])('should show an error when error is $name', async ({ error, message }) => {
+            const { action$, effects, messagePublisherMock } = context;
+
+            const promise = firstValueFrom(effects.klassenLadenFailed$);
+
+            action$.next(SchulteilnahmeActions.klassenLadenFailed({ schulkuerzel, error }));
+
+            await promise;
+
+            expect(messagePublisherMock.publishError).toHaveBeenCalledOnce();
+            expect(messagePublisherMock.publishError).toHaveBeenCalledWith(message);
+            expect(messagePublisherMock.publishWarning).not.toHaveBeenCalled();
+        });
+        it.each([
+            {
+                name: 'unauthorized',
+                error: fehler.http401,
+            },
+            { name: 'not found', error: fehler.http404 },
+        ])('should not show an error when error is $name', async ({ error }) => {
+            const { action$, effects, messagePublisherMock } = context;
+
+            const promise = firstValueFrom(effects.klassenLadenFailed$);
+
+            action$.next(SchulteilnahmeActions.klassenLadenFailed({ schulkuerzel, error }));
+
+            await promise;
+
+            expect(messagePublisherMock.publishError).not.toHaveBeenCalled();
+            expect(messagePublisherMock.publishWarning).not.toHaveBeenCalled();
+        });
+    });
+
     describe('klassenNeuLadenFailed$', () => {
         it('should be configured not to dispatch actions', () => {
             const metadata = getEffectsMetadata(context.effects);
