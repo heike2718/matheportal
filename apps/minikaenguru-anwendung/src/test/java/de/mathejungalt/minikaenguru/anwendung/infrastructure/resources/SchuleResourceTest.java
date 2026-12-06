@@ -508,7 +508,7 @@ public class SchuleResourceTest {
         given().pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO).get(pathNichtVorhandeneKlasse).then().statusCode(404);
 
         // nicht vorhandene Klasse umbenennen
-        KlasseRequest klasseNichtVorhandenRequest = new KlasseRequest().name("Elsterklasse");
+        KlasseRequest klasseNichtVorhandenRequest = new KlasseRequest().name("Elsterklasse").version(2);
         given()
                 .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
                 .contentType(ContentType.JSON)
@@ -525,7 +525,7 @@ public class SchuleResourceTest {
                 .statusCode(204);
 
         // erste Klasse anlegen
-        KlasseRequest klasseRequestTuxklasse = new KlasseRequest().name("Tuxklasse");
+        KlasseRequest klasseRequestTuxklasse = new KlasseRequest().name("Tuxklasse").version(0);
 
         Klasse tuxklasse = given()
                 .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
@@ -559,7 +559,7 @@ public class SchuleResourceTest {
         assertEquals("In dieser Schule gibt es bereits eine Klasse gleichen Namens.", errorResponse.getMessage());
 
         // zweite Klasse anlegen
-        KlasseRequest klasseRequestFuchsklasse = new KlasseRequest().name("Fuchsklasse");
+        KlasseRequest klasseRequestFuchsklasse = new KlasseRequest().name("Fuchsklasse").version(0);
 
         given()
                 .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
@@ -598,7 +598,7 @@ public class SchuleResourceTest {
                 () -> assertEquals(uuidTuxklasse, tuxklasseLoaded.getUuid()));
 
         // erste Klasse umbenennen - UK
-        KlasseRequest renameTuxklasseToFuchsklasse = new KlasseRequest().name("Fuchsklasse");
+        KlasseRequest renameTuxklasseToFuchsklasse = new KlasseRequest().name("Fuchsklasse").version(0);
         final ErrorResponse errorResponseRename = given()
                 .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
                 .contentType(ContentType.JSON)
@@ -613,7 +613,7 @@ public class SchuleResourceTest {
         assertEquals("In dieser Schule gibt es bereits eine Klasse gleichen Namens.", errorResponseRename.getMessage());
 
         // erste Klasse umbenennen
-        KlasseRequest renameTuxklasseToLuchsklasse = new KlasseRequest().name("Luchsklasse");
+        KlasseRequest renameTuxklasseToLuchsklasse = new KlasseRequest().name("Luchsklasse").version(0);
         final Klasse luchsKlasse = given()
                 .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
                 .contentType(ContentType.JSON)
@@ -627,6 +627,21 @@ public class SchuleResourceTest {
 
         assertAll(() -> assertEquals("Luchsklasse", luchsKlasse.getName()),
                 () -> assertEquals(uuidTuxklasse, luchsKlasse.getUuid()));
+
+        // erste Klasse umbenennen mit veralteter Version
+        KlasseRequest renameOlderVersionTuxklasse = new KlasseRequest().name("Entenklasse").version(0);
+        final ErrorResponse errorResponse2 = given()
+                .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
+                .contentType(ContentType.JSON)
+                .body(renameOlderVersionTuxklasse)
+                .put("/klassen/" + uuidTuxklasse)
+                .then()
+                .statusCode(409)
+                .and()
+                .extract()
+                .as(ErrorResponse.class);
+
+        assertEquals("Die Klasse wurde in der Zwischenzeit geändert.", errorResponse2.getMessage());
 
         // erste Klasse löschen
         given()
@@ -671,7 +686,7 @@ public class SchuleResourceTest {
     @Test
     @TestSecurity(user = UUID_FRODO)
     void should_klasseAnlegen_return_400() {
-        KlasseRequest klasseRequest = new KlasseRequest().name("Лисы");
+        KlasseRequest klasseRequest = new KlasseRequest().name("Лисы").version(0);
 
         final ErrorResponse errorResponse = given()
                 .pathParam("schuleId", "ÜÜÜ")
@@ -689,7 +704,7 @@ public class SchuleResourceTest {
 
     @Test
     void should_klasseAnlegen_return_401() {
-        KlasseRequest klasseRequest = new KlasseRequest().name("Füchse");
+        KlasseRequest klasseRequest = new KlasseRequest().name("Füchse").version(0);
 
         given()
                 .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
@@ -703,7 +718,7 @@ public class SchuleResourceTest {
     @Test
     @TestSecurity(user = UUID_FRODO)
     void should_klasseAnlegen_return_403() {
-        KlasseRequest klasseRequest = new KlasseRequest().name("Füchse");
+        KlasseRequest klasseRequest = new KlasseRequest().name("Füchse").version(0);
 
         given()
                 .pathParam("schuleId", SCHULE_RITA_REIHE)
@@ -765,7 +780,7 @@ public class SchuleResourceTest {
     @TestSecurity(user = UUID_FRODO)
     void should_klasseAendern_return_400() {
 
-        final KlasseRequest klasseRequest = new KlasseRequest().name("Лисы");
+        final KlasseRequest klasseRequest = new KlasseRequest().name("Лисы").version(0);
         given()
                 .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
                 .contentType(ContentType.JSON)
@@ -778,7 +793,7 @@ public class SchuleResourceTest {
     @Test
     void should_klasseAendern_return_401() {
 
-        final KlasseRequest klasseRequest = new KlasseRequest().name("Elsterklasse");
+        final KlasseRequest klasseRequest = new KlasseRequest().name("Elsterklasse").version(0);
         given()
                 .pathParam("schuleId", SCHULE_RITA_REIHE)
                 .contentType(ContentType.JSON)
@@ -792,7 +807,7 @@ public class SchuleResourceTest {
     @TestSecurity(user = UUID_FRODO)
     void should_klasseAendern_return_403() {
 
-        final KlasseRequest klasseRequest = new KlasseRequest().name("Elsterklasse");
+        final KlasseRequest klasseRequest = new KlasseRequest().name("Elsterklasse").version(0);
         given()
                 .pathParam("schuleId", SCHULE_RITA_REIHE)
                 .contentType(ContentType.JSON)
