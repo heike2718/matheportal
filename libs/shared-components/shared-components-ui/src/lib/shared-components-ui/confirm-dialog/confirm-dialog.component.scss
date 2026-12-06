@@ -1,0 +1,22 @@
+@use 'mp-theme' as mp-theme;
+
+:host {
+    display: block;
+    min-width: 0;
+}
+
+@each $context in minikaenguru, raetselbaukasten, minikaenguru-statistik, minikaenguru-admin {
+    :host([data-brand='#{$context}']) {
+        .confirm-dialog {
+            @include mp-theme.mp-form-dialog($context);
+        }
+    }
+}
+
+.confirm-dialog {
+    &__question {
+        margin: 0;
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+    }
+}

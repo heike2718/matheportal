@@ -10,6 +10,7 @@ import { SchulteilnahmeHttpService } from '../schulteilnahme-http.service';
 import { DefaultUrlSerializer, Navigation, Router } from '@angular/router';
 import { Dialog } from '@angular/cdk/dialog';
 import { KlasseDialogResult } from '../../model/schulteilnahme.model';
+import { BRANDING_CONTEXT, BrandingContext, ConfirmDialogOutcome } from '@matheportal/shared-components-model';
 
 export function setupSchulteilnahmeEffectsTest() {
     vi.resetAllMocks();
@@ -25,6 +26,8 @@ export function setupSchulteilnahmeEffectsTest() {
         loadKlassen: vi.fn(),
         klasseAnlegen: vi.fn(),
         klasseAendern: vi.fn(),
+        klasseLoeschen: vi.fn(),
+        klassenLoeschen: vi.fn(),
     };
 
     const messagePublisherMock = {
@@ -47,7 +50,9 @@ export function setupSchulteilnahmeEffectsTest() {
         open: vi.fn(),
     };
 
-    const closed$: Subject<KlasseDialogResult | undefined> = new Subject<KlasseDialogResult | undefined>();
+    const closed$: Subject<KlasseDialogResult | ConfirmDialogOutcome | undefined> = new Subject<
+        KlasseDialogResult | ConfirmDialogOutcome | undefined
+    >();
 
     TestBed.configureTestingModule({
         providers: [
@@ -70,6 +75,10 @@ export function setupSchulteilnahmeEffectsTest() {
             {
                 provide: Dialog,
                 useValue: dialogMock,
+            },
+            {
+                provide: BRANDING_CONTEXT,
+                useValue: { context: 'minikaenguru' } satisfies BrandingContext,
             },
         ],
     });

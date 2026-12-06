@@ -375,4 +375,82 @@ describe('SchulteilnahmeActions', () => {
             error: new Error('uiuiui'),
         });
     });
+
+    it('should create the klasseLoeschenRequested action', () => {
+        const action = SchulteilnahmeActions.klasseLoeschenRequested({ klasse });
+
+        expect(action).toEqual({
+            type: '[MKA Schulteilnahme] klasseLoeschenRequested',
+            klasse,
+        });
+    });
+
+    it('should create the klasseLoeschen action', () => {
+        const action = SchulteilnahmeActions.klasseLoeschen({ schulkuerzel: 'S1234567', klasseId: 'abcdef' });
+
+        expect(action).toEqual({
+            type: '[MKA Schulteilnahme] klasseLoeschen',
+            schulkuerzel: 'S1234567',
+            klasseId: 'abcdef',
+        });
+    });
+
+    it('should create the klasseGeloescht action', () => {
+        const action = SchulteilnahmeActions.klasseGeloescht({ schulkuerzel: 'S1234567', klasseId: 'abcdef' });
+
+        expect(action).toEqual({
+            type: '[MKA Schulteilnahme] klasseGeloescht',
+            schulkuerzel: 'S1234567',
+            klasseId: 'abcdef',
+        });
+    });
+
+    it('should create the klasseLoeschenFailed action', () => {
+        const schulkuerzel = 'S1234567';
+        const action = SchulteilnahmeActions.klasseLoeschenFailed({ schulkuerzel, error: new Error('uiuiui') });
+
+        expect(action).toEqual({
+            type: '[MKA Schulteilnahme] klasseLoeschenFailed',
+            schulkuerzel: 'S1234567',
+            error: new Error('uiuiui'),
+        });
+    });
+
+    it('should create the alleKlassenLoeschenRequested action', () => {
+        const action = SchulteilnahmeActions.alleKlassenLoeschenRequested({ schulkuerzel: 'S1234567' });
+
+        expect(action).toEqual({
+            type: '[MKA Schulteilnahme] alleKlassenLoeschenRequested',
+            schulkuerzel: 'S1234567',
+        });
+    });
+
+    it('should create the alleKlassenLoeschen action', () => {
+        const action = SchulteilnahmeActions.alleKlassenLoeschen({ schulkuerzel: 'S1234567' });
+
+        expect(action).toEqual({
+            type: '[MKA Schulteilnahme] alleKlassenLoeschen',
+            schulkuerzel: 'S1234567',
+        });
+    });
+
+    it('should create the alleKlassenGeloescht action', () => {
+        const action = SchulteilnahmeActions.alleKlassenGeloescht({ schulkuerzel: 'S1234567' });
+
+        expect(action).toEqual({
+            type: '[MKA Schulteilnahme] alleKlassenGeloescht',
+            schulkuerzel: 'S1234567',
+        });
+    });
+
+    it('should create the alleKlassenLoeschenFailed action', () => {
+        const schulkuerzel = 'S1234567';
+        const action = SchulteilnahmeActions.alleKlassenLoeschenFailed({ schulkuerzel, error: new Error('uiuiui') });
+
+        expect(action).toEqual({
+            type: '[MKA Schulteilnahme] alleKlassenLoeschenFailed',
+            schulkuerzel: 'S1234567',
+            error: new Error('uiuiui'),
+        });
+    });
 });

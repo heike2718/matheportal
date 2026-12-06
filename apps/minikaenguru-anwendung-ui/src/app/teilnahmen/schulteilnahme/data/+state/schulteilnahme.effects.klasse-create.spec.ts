@@ -8,7 +8,7 @@ import { Action } from '@ngrx/store';
 import { getEffectsMetadata } from '@ngrx/effects';
 import { CONFLICT_FALLBACK_FEHLERMELDUNG, TECHNISCHER_FEHLER_FEHLERMELDUNG } from '@matheportal/shared-model';
 
-describe('SchulteilnahmeEffects: klasse anlegen, ändern, loschen', () => {
+describe('SchulteilnahmeEffects: klasse anlegen', () => {
     let context: ReturnType<typeof setupSchulteilnahmeEffectsTest>;
 
     const { klassen, klassenAndereSchule, fehler } = createSchulteilnahmeEffectsTestdaten();

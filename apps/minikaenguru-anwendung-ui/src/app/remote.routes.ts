@@ -33,6 +33,7 @@ import { PrivatteilnahmeComponent } from './teilnahmen/privatteilnahme/features/
 import { SchulteilnahmeComponent } from './teilnahmen/schulteilnahme/features/schulteilnahme/schulteilnahme.component';
 import { mkaKlasseGuard } from './teilnahmen/schulteilnahme/api/mka-klasse.guard';
 import { KlasseDashboardComponent } from './teilnahmen/schulteilnahme/features/klasse-dashboard/klasse-dashboard.component';
+import { BRANDING_CONTEXT, BrandingContext } from '@matheportal/shared-components-model';
 
 export const remoteRoutes: Routes = [
     {
@@ -126,6 +127,10 @@ export const remoteRoutes: Routes = [
             {
                 provide: MINIKAENGURU_ANWENDUNG_CONFIGURATION,
                 useValue: minikaenguruAnwendungConfiguration,
+            },
+            {
+                provide: BRANDING_CONTEXT,
+                useValue: { context: 'minikaenguru' } satisfies BrandingContext,
             },
             ...mkaAuthorizationDataProvider,
             ...ablaufsteuerungDataProvider,

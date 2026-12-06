@@ -12,7 +12,7 @@ import {
     TECHNISCHER_FEHLER_FEHLERMELDUNG,
 } from '@matheportal/shared-model';
 
-describe('SchulteilnahmeEffects: klasse anlegen, ändern, loschen', () => {
+describe('SchulteilnahmeEffects: klasse ändern', () => {
     let context: ReturnType<typeof setupSchulteilnahmeEffectsTest>;
 
     const { klassen, klassenAndereSchule, fehler } = createSchulteilnahmeEffectsTestdaten();

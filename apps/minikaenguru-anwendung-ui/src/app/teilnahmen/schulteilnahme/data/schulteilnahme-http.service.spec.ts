@@ -259,4 +259,134 @@ describe('SchulteilnahmeHttpService', () => {
             subscription.unsubscribe();
         }
     });
+
+    it('klasseAendern ruft den vereinbarten Pfad mit PUT klasseRequest auf', () => {
+        const schulkuerzel = 'S1234567';
+        const klasseId = 'abcdef';
+        const klasseRequest: KlasseRequest = {
+            name: 'Fuchsklasse',
+            version: 0,
+        };
+
+        const apiUrl = 'https://example.test';
+        const expectedPath = '/api/schulen/S1234567/klassen/abcdef';
+
+        const httpClientMock = {
+            put: vi.fn().mockReturnValue(of(klassen[0])),
+        };
+
+        TestBed.configureTestingModule({
+            providers: [
+                SchulteilnahmeHttpService,
+                { provide: HttpClient, useValue: httpClientMock },
+                {
+                    provide: MINIKAENGURU_ANWENDUNG_CONFIGURATION,
+                    useValue: { apiUrl },
+                },
+            ],
+        });
+
+        const service = TestBed.inject(SchulteilnahmeHttpService);
+
+        const subscription = service.klasseAendern(schulkuerzel, klasseId, klasseRequest).subscribe();
+
+        try {
+            expect(httpClientMock.put).toHaveBeenCalledExactlyOnceWith(
+                apiUrl + expectedPath,
+                klasseRequest,
+                expect.objectContaining({
+                    context: expect.any(HttpContext),
+                    withCredentials: true,
+                })
+            );
+
+            const options = httpClientMock.put.mock.calls[0][2];
+            expect(options.context.get(ERROR_MESSAGE_HANDLED_LOCALLY)).toBe(true);
+        } finally {
+            subscription.unsubscribe();
+        }
+    });
+
+    it('klasseLoeschen ruft den vereinbarten Pfad mit DELETE auf', () => {
+        const schulkuerzel = 'S1234567';
+        const klasseId = 'abcdef';
+
+        const apiUrl = 'https://example.test';
+        const expectedPath = '/api/schulen/S1234567/klassen/abcdef';
+
+        const httpClientMock = {
+            delete: vi.fn().mockReturnValue(of(klassen[0])),
+        };
+
+        TestBed.configureTestingModule({
+            providers: [
+                SchulteilnahmeHttpService,
+                { provide: HttpClient, useValue: httpClientMock },
+                {
+                    provide: MINIKAENGURU_ANWENDUNG_CONFIGURATION,
+                    useValue: { apiUrl },
+                },
+            ],
+        });
+
+        const service = TestBed.inject(SchulteilnahmeHttpService);
+
+        const subscription = service.klasseLoeschen(schulkuerzel, klasseId).subscribe();
+
+        try {
+            expect(httpClientMock.delete).toHaveBeenCalledExactlyOnceWith(
+                apiUrl + expectedPath,
+                expect.objectContaining({
+                    context: expect.any(HttpContext),
+                    withCredentials: true,
+                })
+            );
+
+            const options = httpClientMock.delete.mock.calls[0][1];
+            expect(options.context.get(ERROR_MESSAGE_HANDLED_LOCALLY)).toBe(true);
+        } finally {
+            subscription.unsubscribe();
+        }
+    });
+
+    it('klassenLoeschen ruft den vereinbarten Pfad mit DELETE auf', () => {
+        const schulkuerzel = 'S1234567';
+
+        const apiUrl = 'https://example.test';
+        const expectedPath = '/api/schulen/S1234567/klassen';
+
+        const httpClientMock = {
+            delete: vi.fn().mockReturnValue(of(klassen[0])),
+        };
+
+        TestBed.configureTestingModule({
+            providers: [
+                SchulteilnahmeHttpService,
+                { provide: HttpClient, useValue: httpClientMock },
+                {
+                    provide: MINIKAENGURU_ANWENDUNG_CONFIGURATION,
+                    useValue: { apiUrl },
+                },
+            ],
+        });
+
+        const service = TestBed.inject(SchulteilnahmeHttpService);
+
+        const subscription = service.klassenLoeschen(schulkuerzel).subscribe();
+
+        try {
+            expect(httpClientMock.delete).toHaveBeenCalledExactlyOnceWith(
+                apiUrl + expectedPath,
+                expect.objectContaining({
+                    context: expect.any(HttpContext),
+                    withCredentials: true,
+                })
+            );
+
+            const options = httpClientMock.delete.mock.calls[0][1];
+            expect(options.context.get(ERROR_MESSAGE_HANDLED_LOCALLY)).toBe(true);
+        } finally {
+            subscription.unsubscribe();
+        }
+    });
 });

@@ -8,6 +8,7 @@ import { SchulteilnahmeHttpService } from '../schulteilnahme-http.service';
 import { SchulteilnahmeActions } from './schulteilnahme.actions';
 import {
     selectAnmeldendePersonLoadState,
+    selectAusgewaehlteKlasse,
     selectKlassenLoadState,
     selectTeilnahme,
     selectTeilnahmeLoadState,
@@ -27,6 +28,8 @@ import { portalRoutes } from '@matheportal/portal-navigation';
 import { Dialog } from '@angular/cdk/dialog';
 import { KlasseDialogComponent } from '../../features/klasse-dialog/klasse-dialog.component';
 import { ErrorContext } from '@matheportal/shared-model';
+import { ConfirmDialogData, ConfirmDialogOutcome } from '@matheportal/shared-components-model';
+import { ConfirmDialogComponent } from '@matheportal/shared-components-ui';
 
 @Injectable()
 export class SchulteilnahmeEffects {
@@ -313,6 +316,9 @@ export class SchulteilnahmeEffects {
                     width: '800px',
                     maxWidth: 'calc(100vw - 24px)',
                     maxHeight: 'calc(100dvh - 24px)',
+                    hasBackdrop: true,
+                    disableClose: true,
+                    closeOnNavigation: false,
                     data: {
                         schulkuerzel: klasse.schulkuerzel,
                         name: klasse.name,
@@ -358,6 +364,167 @@ export class SchulteilnahmeEffects {
                             break;
                         case 409:
                             this.#messagePublisher.publishWarning(errorContext.message);
+                            break;
+                        default:
+                            this.#messagePublisher.publishError(errorContext.message);
+                    }
+                })
+            ),
+        { dispatch: false }
+    );
+
+    readonly openDialogOnKlasseLoeschenRequested$ = createEffect(() =>
+        this.#actions.pipe(
+            ofType(SchulteilnahmeActions.klasseLoeschenRequested),
+            exhaustMap(({ klasse }) => {
+                let question = 'Möchten Sie die Klasse wirklich löschen?';
+                if (klasse.anzahlKinder > 0) {
+                    question = 'Möchten Sie die Klasse und alle Kinder dieser Klasse wirklich löschen?';
+                }
+
+                const data: ConfirmDialogData = {
+                    question,
+                };
+
+                const dialogRef = this.#dialog.open<ConfirmDialogOutcome, ConfirmDialogData, ConfirmDialogComponent>(
+                    ConfirmDialogComponent,
+                    {
+                        width: '800px',
+                        maxWidth: 'calc(100vw - 24px)',
+                        maxHeight: 'calc(100dvh - 24px)',
+                        autoFocus: '[id="confirm-no-btn"]',
+                        data,
+                        ariaLabel: 'Bitte bestätigen',
+                    }
+                );
+
+                return dialogRef.closed.pipe(
+                    filter((result): result is ConfirmDialogOutcome => result?.confirmed === true),
+                    map(() =>
+                        SchulteilnahmeActions.klasseLoeschen({
+                            schulkuerzel: klasse.schulkuerzel,
+                            klasseId: klasse.uuid,
+                        })
+                    )
+                );
+            })
+        )
+    );
+
+    readonly klasseLoeschen$ = createEffect(() =>
+        this.#actions.pipe(
+            ofType(SchulteilnahmeActions.klasseLoeschen),
+            exhaustMap(({ schulkuerzel, klasseId }) =>
+                this.#httpService.klasseLoeschen(schulkuerzel, klasseId).pipe(
+                    map(() => SchulteilnahmeActions.klasseGeloescht({ schulkuerzel, klasseId })),
+                    catchError((error: Error) =>
+                        of(SchulteilnahmeActions.klasseLoeschenFailed({ schulkuerzel, error }))
+                    )
+                )
+            )
+        )
+    );
+
+    readonly navigateOnKlasseGeloescht$ = createEffect(
+        () =>
+            this.#actions.pipe(
+                ofType(SchulteilnahmeActions.klasseGeloescht),
+                withLatestFrom(this.#store.select(selectTeilnahme), this.#store.select(selectAusgewaehlteKlasse)),
+                filter(
+                    ([{ schulkuerzel }, teilnahme, ausgewaehlteKlasse]) =>
+                        teilnahme !== undefined &&
+                        teilnahme.schule.kuerzel === schulkuerzel &&
+                        ausgewaehlteKlasse == undefined
+                ),
+                tap(([{ schulkuerzel }]) => {
+                    // void ignoriert das Promise vom router. Dann hängt es nicht blöd in der Gegend herum.
+                    void this.#router.navigate([
+                        '/',
+                        portalRoutes.minikaenguruAnwendung.root,
+                        portalRoutes.minikaenguruAnwendung.lehrperson,
+                        'schule',
+                        schulkuerzel,
+                        portalRoutes.minikaenguruAnwendung.schulteilnahme,
+                    ]);
+                })
+            ),
+        { dispatch: false }
+    );
+
+    readonly klasseLoeschenFailed$ = createEffect(
+        () =>
+            this.#actions.pipe(
+                ofType(SchulteilnahmeActions.klasseLoeschenFailed),
+                tap(({ error }) => {
+                    const errorContext: ErrorContext = mapToErrorContext(error, true);
+                    switch (errorContext.httpStatus) {
+                        case 401:
+                            break;
+                        default:
+                            this.#messagePublisher.publishError(errorContext.message);
+                    }
+                })
+            ),
+        { dispatch: false }
+    );
+
+    readonly openDialogOnAlleKlassenLoeschenRequested$ = createEffect(() =>
+        this.#actions.pipe(
+            ofType(SchulteilnahmeActions.alleKlassenLoeschenRequested),
+            exhaustMap(({ schulkuerzel }) => {
+                const question =
+                    'Möchten Sie wirklich alle Klassen dieser Schule löschen? Bereits erfasste Kinder und Lösungszettel gehen dabei verloren.';
+
+                const data: ConfirmDialogData = {
+                    question,
+                };
+
+                const dialogRef = this.#dialog.open<ConfirmDialogOutcome, ConfirmDialogData, ConfirmDialogComponent>(
+                    ConfirmDialogComponent,
+                    {
+                        width: '800px',
+                        maxWidth: 'calc(100vw - 24px)',
+                        maxHeight: 'calc(100dvh - 24px)',
+                        autoFocus: '[id="confirm-no-btn"]',
+                        data,
+                        ariaLabel: 'Bitte bestätigen',
+                    }
+                );
+
+                return dialogRef.closed.pipe(
+                    filter((result): result is ConfirmDialogOutcome => result?.confirmed === true),
+                    map(() =>
+                        SchulteilnahmeActions.alleKlassenLoeschen({
+                            schulkuerzel,
+                        })
+                    )
+                );
+            })
+        )
+    );
+
+    readonly alleKlassenLoeschen$ = createEffect(() =>
+        this.#actions.pipe(
+            ofType(SchulteilnahmeActions.alleKlassenLoeschen),
+            exhaustMap(({ schulkuerzel }) =>
+                this.#httpService.klassenLoeschen(schulkuerzel).pipe(
+                    map(() => SchulteilnahmeActions.alleKlassenGeloescht({ schulkuerzel })),
+                    catchError((error: Error) =>
+                        of(SchulteilnahmeActions.alleKlassenLoeschenFailed({ schulkuerzel, error }))
+                    )
+                )
+            )
+        )
+    );
+
+    readonly alleKlassenLoeschenFailed$ = createEffect(
+        () =>
+            this.#actions.pipe(
+                ofType(SchulteilnahmeActions.alleKlassenLoeschenFailed),
+                tap(({ error }) => {
+                    const errorContext: ErrorContext = mapToErrorContext(error, true);
+                    switch (errorContext.httpStatus) {
+                        case 401:
                             break;
                         default:
                             this.#messagePublisher.publishError(errorContext.message);

@@ -35,5 +35,13 @@ export const SchulteilnahmeActions = createActionGroup({
         klasseAendern: props<{ schulkuerzel: string; klasseId: string; klasseRequest: KlasseRequest }>(),
         klasseGeaendert: props<{ klasse: Klasse }>(),
         klasseAendernFailed: props<{ schulkuerzel: string; error: Error }>(),
+        klasseLoeschenRequested: props<{ klasse: Klasse }>(),
+        klasseLoeschen: props<{ schulkuerzel: string; klasseId: string }>(),
+        klasseGeloescht: props<{ schulkuerzel: string; klasseId: string }>(),
+        klasseLoeschenFailed: props<{ schulkuerzel: string; error: Error }>(),
+        alleKlassenLoeschenRequested: props<{ schulkuerzel: string }>(),
+        alleKlassenLoeschen: props<{ schulkuerzel: string }>(),
+        alleKlassenGeloescht: props<{ schulkuerzel: string }>(),
+        alleKlassenLoeschenFailed: props<{ schulkuerzel: string; error: Error }>(),
     },
 });

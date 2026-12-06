@@ -170,11 +170,67 @@ export const schulteilnahmeFeature = createFeature({
                 return state;
             }
             const klassen: Klasse[] = state.klassen.map(kl => (kl.uuid !== klasse.uuid ? kl : klasse));
+
+            let neueAusgewaehlteKlasse: Klasse | undefined;
+            if (state.ausgewaehlteKlasse && state.ausgewaehlteKlasse.uuid === klasse.uuid) {
+                neueAusgewaehlteKlasse = klasse;
+            } else {
+                neueAusgewaehlteKlasse = state.ausgewaehlteKlasse;
+            }
             return {
                 ...state,
                 teilnahme: { ...state.teilnahme },
                 klassen,
-                ausgewaehlteKlasse: klasse,
+                ausgewaehlteKlasse: neueAusgewaehlteKlasse,
+            };
+        }),
+        on(SchulteilnahmeActions.klasseGeloescht, (state, { schulkuerzel, klasseId }) => {
+            if (state.teilnahme === undefined || state.teilnahme.schule.kuerzel !== schulkuerzel) {
+                return state;
+            }
+
+            const klassen: Klasse[] = state.klassen.filter(kl => kl.uuid !== klasseId);
+
+            let anzahlKinder = 0;
+            let anzahlLoesungszettel = 0;
+            klassen.forEach(klasse => {
+                anzahlKinder += klasse.anzahlKinder;
+                anzahlLoesungszettel += klasse.anzahlLoesungszettel;
+            });
+
+            let neueAusgewaehlteKlasse: Klasse | undefined;
+            if (state.ausgewaehlteKlasse && state.ausgewaehlteKlasse.uuid === klasseId) {
+                neueAusgewaehlteKlasse = undefined;
+            } else {
+                neueAusgewaehlteKlasse = state.ausgewaehlteKlasse;
+            }
+
+            return {
+                ...state,
+                teilnahme: {
+                    ...state.teilnahme,
+                    anzahlKlassen: state.teilnahme?.anzahlKlassen - 1,
+                    anzahlKinder,
+                    anzahlLoesungszettel,
+                },
+                klassen,
+                ausgewaehlteKlasse: neueAusgewaehlteKlasse,
+            };
+        }),
+        on(SchulteilnahmeActions.alleKlassenGeloescht, (state, { schulkuerzel }) => {
+            if (state.teilnahme === undefined || state.teilnahme.schule.kuerzel !== schulkuerzel) {
+                return state;
+            }
+            return {
+                ...state,
+                teilnahme: {
+                    ...state.teilnahme,
+                    anzahlKlassen: 0,
+                    anzahlKinder: 0,
+                    anzahlLoesungszettel: 0,
+                },
+                klassen: [],
+                ausgewaehlteKlasse: undefined,
             };
         }),
         on(schuleAusgewaehlt, () => initialSchulteilnahmeState),

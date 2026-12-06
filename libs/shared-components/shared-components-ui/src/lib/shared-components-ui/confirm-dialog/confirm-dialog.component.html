@@ -1,0 +1,25 @@
+<div class="confirm-dialog">
+    <h2 class="confirm-dialog__title">Bitte bestätigen</h2>
+
+    <div class="confirm-dialog__content">
+        <p class="confirm-dialog__question">{{ data.question }}</p>
+    </div>
+
+    <div class="confirm-dialog__actions">
+        <button
+            type="button"
+            class="confirm-dialog__action confirm-dialog__action--secondary"
+            id="confirm-no-btn"
+            (click)="antworten(false)">
+            Nein
+        </button>
+
+        <button
+            type="button"
+            class="confirm-dialog__action confirm-dialog__action--primary"
+            data-testid="confirm-yes-btn"
+            (click)="antworten(true)">
+            Ja
+        </button>
+    </div>
+</div>

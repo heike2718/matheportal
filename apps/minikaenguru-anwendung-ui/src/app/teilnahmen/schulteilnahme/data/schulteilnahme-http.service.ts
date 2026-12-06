@@ -100,4 +100,35 @@ export class SchulteilnahmeHttpService {
             withCredentials: true,
         });
     }
+
+    /**
+     * Löscht die gegebene Klasse (cascading!).
+     * @param schulkuerzel string
+     * @param klasseId string
+     * @returns Observable
+     */
+    public klasseLoeschen(schulkuerzel: string, klasseId: string): Observable<void> {
+        const pathTemplate: keyof paths = '/api/schulen/{schuleId}/klassen/{klasseId}';
+        const path = pathTemplate.replace('{schuleId}', schulkuerzel).replace('{klasseId}', klasseId);
+
+        return this.#httpClient.delete<void>(this.#config.apiUrl + path, {
+            context: new HttpContext().set(ERROR_MESSAGE_HANDLED_LOCALLY, true),
+            withCredentials: true,
+        });
+    }
+
+    /**
+     * Löscht alle Klassen der gegebene Schule (cascading!).
+     * @param schulkuerzel string
+     * @returns Observable
+     */
+    public klassenLoeschen(schulkuerzel: string): Observable<void> {
+        const pathTemplate: keyof paths = '/api/schulen/{schuleId}/klassen';
+        const path = pathTemplate.replace('{schuleId}', schulkuerzel);
+
+        return this.#httpClient.delete<void>(this.#config.apiUrl + path, {
+            context: new HttpContext().set(ERROR_MESSAGE_HANDLED_LOCALLY, true),
+            withCredentials: true,
+        });
+    }
 }
