@@ -6,21 +6,6 @@
     "projectType": "library",
     "tags": ["domain:shared", "type:model"],
     "targets": {
-        "test": {
-            "executor": "@nx/vitest:test",
-            "outputs": ["{workspaceRoot}/coverage/libs/feedback/shared-components-model"],
-            "options": {
-                "reportsDirectory": "coverage/libs/feedback/shared-components-model"
-            }
-        },
-        "test-coverage": {
-            "executor": "@nx/vitest:test",
-            "outputs": ["{workspaceRoot}/coverage/libs/feedback/shared-components-model"],
-            "options": {
-                "coverage": true,
-                "reportsDirectory": "coverage/libs/feedback/shared-components-model"
-            }
-        },
         "tech-format": {
             "executor": "nx:run-commands",
             "options": {

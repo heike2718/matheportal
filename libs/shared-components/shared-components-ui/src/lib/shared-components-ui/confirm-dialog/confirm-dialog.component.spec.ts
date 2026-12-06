@@ -131,7 +131,9 @@ describe('ConfirmDialogComponent in a CDK dialog', () => {
     });
 
     it('initially focuses the Nein button', () => {
-        const button = overlayContainer.getContainerElement().querySelector<HTMLButtonElement>('[id="confirm-no-btn"]');
+        const button = overlayContainer
+            .getContainerElement()
+            .querySelector<HTMLButtonElement>('[data-testid="confirm-no-btn"]');
 
         expect(button).not.toBeNull();
         expect(document.activeElement).toBe(button);
