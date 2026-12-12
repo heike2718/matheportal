@@ -40,9 +40,8 @@ export const mkaKlasseGuard = (): CanActivateFn => route => {
         map(({ klassenLoadState, klassen }) => {
             if (klassenLoadState === 'loaded') {
                 const klasse = klassen.find(kl => klasseId === kl.uuid);
-
                 if (klasse) {
-                    teilnahmeFacade.klasseAusRouteErmittelt(klasse);
+                    teilnahmeFacade.ensureKlasseDetailsGeladen(klasse);
                     return true;
                 } else {
                     return router.createUrlTree([

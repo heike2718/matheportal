@@ -17,7 +17,8 @@ import { initialSchulteilnahmeState, schulteilnahmeFeature, SchulteilnahmeState 
 describe('SchulteilnahmeEffects: klasse löschen', () => {
     let context: ReturnType<typeof setupSchulteilnahmeEffectsTest>;
 
-    const { teilnahme, klassen, klassenAndereSchule, fehler } = createSchulteilnahmeEffectsTestdaten();
+    const { teilnahme, klassen, klassenAndereSchule, fuchsklasseDetails, tuxklasseDetails, fehler } =
+        createSchulteilnahmeEffectsTestdaten();
 
     const schulkuerzel = 'S1234567';
     const klasseId = 'abcdef';
@@ -408,7 +409,7 @@ describe('SchulteilnahmeEffects: klasse löschen', () => {
             const { action$, effects, store, routerMock } = context;
 
             store.overrideSelector(selectTeilnahme, teilnahme);
-            store.overrideSelector(selectAusgewaehlteKlasse, klassen[0]);
+            store.overrideSelector(selectAusgewaehlteKlasse, fuchsklasseDetails);
 
             const subscription = effects.navigateOnKlasseGeloescht$.subscribe();
 
@@ -425,7 +426,7 @@ describe('SchulteilnahmeEffects: klasse löschen', () => {
             const { action$, effects, store, routerMock } = context;
 
             store.overrideSelector(selectTeilnahme, teilnahme);
-            store.overrideSelector(selectAusgewaehlteKlasse, klassen[1]);
+            store.overrideSelector(selectAusgewaehlteKlasse, tuxklasseDetails);
 
             const subscription = effects.navigateOnKlasseGeloescht$.subscribe();
 
@@ -442,12 +443,13 @@ describe('SchulteilnahmeEffects: klasse löschen', () => {
             const { action$, effects, store, routerMock } = context;
 
             const previousState: SchulteilnahmeState = {
-                ...initialSchulteilnahmeState,
                 teilnahme,
+                anmeldendePersonLoadState: 'not-loaded',
                 teilnahmeLoadState: 'loaded',
                 klassen,
                 klassenLoadState: 'loaded',
-                ausgewaehlteKlasse: klassen[0],
+                klasseDetailsLoadState: 'loaded',
+                ausgewaehlteKlasse: fuchsklasseDetails,
             };
 
             store.setState({
@@ -461,6 +463,7 @@ describe('SchulteilnahmeEffects: klasse löschen', () => {
                 const nextState = schulteilnahmeFeature.reducer(previousState, action);
 
                 expect(nextState.ausgewaehlteKlasse).toBeUndefined();
+                expect(nextState.klasseDetailsLoadState).toBe('not-loaded');
 
                 // NgRx aktualisiert den Store, bevor Effects die Action erhalten.
                 store.setState({

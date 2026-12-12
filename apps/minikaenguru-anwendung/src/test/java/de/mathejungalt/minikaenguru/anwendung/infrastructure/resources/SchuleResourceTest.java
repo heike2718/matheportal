@@ -15,6 +15,7 @@ import de.mathejungalt.minikaenguru.anwendung.domain.generated.Anmeldestatus;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.Auswertungsart;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.ErrorResponse;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.Klasse;
+import de.mathejungalt.minikaenguru.anwendung.domain.generated.KlasseDetails;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.KlasseRequest;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.Person;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.Schule;
@@ -78,10 +79,11 @@ public class SchuleResourceTest {
 
         final String schuleId = SCHULE_KLEINJENA_FRODO;
 
+        final String path = "/api/schulen/" + schuleId + "/wettbewerbskontext";
+
         final SchuleWettbewerbskontext result = given()
                 .accept(ContentType.JSON)
-                .pathParam("schuleId", schuleId)
-                .get("wettbewerbskontext")
+                .get(path)
                 .then()
                 .statusCode(200)
                 .and()
@@ -107,12 +109,9 @@ public class SchuleResourceTest {
 
         final String schuleId = SCHULE_KLEINJENA_FRODO;
 
-        given()
-                .accept(ContentType.JSON)
-                .pathParam("schuleId", schuleId)
-                .get("wettbewerbskontext")
-                .then()
-                .statusCode(401);
+        final String path = "/api/schulen/" + schuleId + "/wettbewerbskontext";
+
+        given().accept(ContentType.JSON).get(path).then().statusCode(401);
 
     }
 
@@ -121,13 +120,9 @@ public class SchuleResourceTest {
     void should_getWettbewerbskontext_return_403() {
 
         final String schuleId = "2EX6DENW";
+        final String path = "/api/schulen/" + schuleId + "/wettbewerbskontext";
 
-        given()
-                .accept(ContentType.JSON)
-                .pathParam("schuleId", schuleId)
-                .get("wettbewerbskontext")
-                .then()
-                .statusCode(403);
+        given().accept(ContentType.JSON).get(path).then().statusCode(403);
 
     }
 
@@ -136,6 +131,7 @@ public class SchuleResourceTest {
     void should_getKollegen_work() {
 
         final String schuleId = "F7WAWNTW";
+        final String path = "/api/schulen/" + schuleId + "/kollegium";
 
         final UserDetails userDetails = UserDetails.builder().vorname("Anna").nachname("Johanna").build();
 
@@ -144,8 +140,7 @@ public class SchuleResourceTest {
 
         final Schulkollegium result = given()
                 .accept(ContentType.JSON)
-                .pathParam("schuleId", schuleId)
-                .get("kollegium")
+                .get(path)
                 .then()
                 .statusCode(200)
                 .and()
@@ -166,8 +161,9 @@ public class SchuleResourceTest {
     @Test
     void should_getKollegen_return_401() {
         final String schuleId = "F7WAWNTW";
+        final String path = "/api/schulen/" + schuleId + "/kollegium";
 
-        given().accept(ContentType.JSON).pathParam("schuleId", schuleId).get("kollegium").then().statusCode(401);
+        given().accept(ContentType.JSON).get(path).then().statusCode(401);
 
         verify(authproviderRestClient, never()).getUserDetails(anyString(), anyString(), anyString(), anyString());
 
@@ -176,8 +172,9 @@ public class SchuleResourceTest {
     @Test
     void should_getKollegen_return_403() {
         final String schuleId = "2EX6DENW";
+        final String path = "/api/schulen/" + schuleId + "/kollegium";
 
-        given().accept(ContentType.JSON).pathParam("schuleId", schuleId).get("kollegium").then().statusCode(401);
+        given().accept(ContentType.JSON).get(path).then().statusCode(401);
 
         verify(authproviderRestClient, never()).getUserDetails(anyString(), anyString(), anyString(), anyString());
     }
@@ -186,14 +183,18 @@ public class SchuleResourceTest {
     @TestSecurity(user = UUID_LEO_LEMMA_PRIVATPERSON)
     void should_loadAktuelleSchulteilnahme_return_400() {
 
-        given().pathParam("schuleId", "M94P3IH9M94P3IH9").get("/aktuelle-teilnahme").then().statusCode(400);
+        final String path = "/api/schulen/M94P3IH9M94P3IH9/kollegium";
+
+        given().get(path).then().statusCode(400);
 
     }
 
     @Test
     void should_loadAktuelleSchulteilnahme_return_401() {
 
-        given().pathParam("schuleId", SCHULE_SANDRA_SATZ).get("/aktuelle-teilnahme").then().statusCode(401);
+        final String path = "/api/schulen/" + SCHULE_SANDRA_SATZ + "/aktuelle-teilnahme";
+
+        given().get(path).then().statusCode(401);
 
     }
 
@@ -201,7 +202,10 @@ public class SchuleResourceTest {
     @TestSecurity(user = UUID_SANDRA_SATZ)
     void should_loadAktuelleSchulteilnahme_return_403_when_nicht_meine_schule() {
 
-        given().pathParam("schuleId", "M94P3IH9").get("/aktuelle-teilnahme").then().statusCode(403);
+        final String schuleId = "M94P3IH9";
+        final String path = "/api/schulen/" + schuleId + "/aktuelle-teilnahme";
+
+        given().get(path).then().statusCode(403);
 
     }
 
@@ -209,7 +213,10 @@ public class SchuleResourceTest {
     @TestSecurity(user = UUID_LEO_LEMMA_PRIVATPERSON)
     void should_loadAktuelleSchulteilnahme_return_403_when_privatperson() {
 
-        given().pathParam("schuleId", "M94P3IH9").get("/aktuelle-teilnahme").then().statusCode(403);
+        final String schuleId = "M94P3IH9";
+        final String path = "/api/schulen/" + schuleId + "/aktuelle-teilnahme";
+
+        given().get(path).then().statusCode(403);
 
     }
 
@@ -217,7 +224,9 @@ public class SchuleResourceTest {
     @TestSecurity(user = UUID_RITA_REIHE)
     void should_loadAktuelleSchulteilnahme_return_404_when_nicht_angemeldet() {
 
-        given().pathParam("schuleId", SCHULE_RITA_REIHE).get("/aktuelle-teilnahme").then().statusCode(404);
+        final String path = "/api/schulen/" + SCHULE_RITA_REIHE + "/aktuelle-teilnahme";
+
+        given().get(path).then().statusCode(404);
 
     }
 
@@ -225,14 +234,10 @@ public class SchuleResourceTest {
     void should_anmelden_return_401() {
 
         // arrange
+        final String path = "/api/schulen/" + SCHULE_SANDRA_SATZ + "/aktuelle-teilnahme";
         final Auswertungsart auswertungsart = Auswertungsart.OFFLINE;
 
-        given()
-                .pathParam("schuleId", SCHULE_SANDRA_SATZ)
-                .queryParam("auswertungsart", auswertungsart)
-                .post("/aktuelle-teilnahme")
-                .then()
-                .statusCode(401);
+        given().queryParam("auswertungsart", auswertungsart).post(path).then().statusCode(401);
     }
 
     @Test
@@ -241,14 +246,11 @@ public class SchuleResourceTest {
 
         // arrange
         final String schuleId = "M94P3IH9";
+        final String path = "/api/schulen/" + schuleId + "/aktuelle-teilnahme";
+
         final Auswertungsart auswertungsart = Auswertungsart.OFFLINE;
 
-        given()
-                .pathParam("schuleId", schuleId)
-                .queryParam("auswertungsart", auswertungsart)
-                .post("/aktuelle-teilnahme")
-                .then()
-                .statusCode(403);
+        given().queryParam("auswertungsart", auswertungsart).post(path).then().statusCode(403);
     }
 
     @Test
@@ -257,14 +259,10 @@ public class SchuleResourceTest {
 
         // arrange
         final String schuleId = "M94P3IH9";
+        final String path = "/api/schulen/" + schuleId + "/aktuelle-teilnahme";
         final Auswertungsart auswertungsart = Auswertungsart.OFFLINE;
 
-        given()
-                .pathParam("schuleId", schuleId)
-                .queryParam("auswertungsart", auswertungsart)
-                .post("/aktuelle-teilnahme")
-                .then()
-                .statusCode(403);
+        given().queryParam("auswertungsart", auswertungsart).post(path).then().statusCode(403);
     }
 
     @Test
@@ -273,12 +271,12 @@ public class SchuleResourceTest {
 
         // arrange
         final String schuleId = "ZWXTMP2BZWXTMP2B";
+        final String path = "/api/schulen/" + schuleId + "/aktuelle-teilnahme";
         final Auswertungsart auswertungsart = Auswertungsart.OFFLINE;
 
         given()
-                .pathParam("schuleId", schuleId)
                 .queryParam("auswertungsart", auswertungsart)
-                .post("/aktuelle-teilnahme")
+                .post(path)
                 .then()
                 .statusCode(400)
                 .and()
@@ -290,14 +288,9 @@ public class SchuleResourceTest {
     @TestSecurity(user = UUID_SANDRA_SATZ)
     void should_anmelden_return_400_when_auswertungsart_fehlt() {
 
-        given()
-                .pathParam("schuleId", SCHULE_SANDRA_SATZ)
-                .post("/aktuelle-teilnahme")
-                .then()
-                .statusCode(400)
-                .and()
-                .extract()
-                .as(ErrorResponse.class);
+        final String path = "/api/schulen/" + SCHULE_SANDRA_SATZ + "/aktuelle-teilnahme";
+
+        given().post(path).then().statusCode(400).and().extract().as(ErrorResponse.class);
     }
 
     @Test
@@ -305,6 +298,7 @@ public class SchuleResourceTest {
     void should_anmelden_work_once() {
 
         // arrange
+        final String path = "/api/schulen/" + SCHULE_SANDRA_SATZ + "/aktuelle-teilnahme";
         final UserDetails userDetails = UserDetails.builder().vorname("Anna").nachname("Johanna").build();
 
         when(authproviderRestClient.getUserDetails(anyString(), anyString(), anyString(), anyString()))
@@ -316,9 +310,8 @@ public class SchuleResourceTest {
 
         try {
             final Schulteilnahme teilnahme = given()
-                    .pathParam("schuleId", SCHULE_SANDRA_SATZ)
                     .queryParam("auswertungsart", auswertungsart)
-                    .post("/aktuelle-teilnahme")
+                    .post(path)
                     .then()
                     .statusCode(201)
                     .and()
@@ -337,8 +330,7 @@ public class SchuleResourceTest {
                     () -> assertNotNull(teilnahme.getAngemeldetAm()));
 
             final Schulteilnahme aktuelleTeilnahme = given()
-                    .pathParam("schuleId", SCHULE_SANDRA_SATZ)
-                    .get("/aktuelle-teilnahme")
+                    .get(path)
                     .then()
                     .statusCode(200)
                     .and()
@@ -356,8 +348,7 @@ public class SchuleResourceTest {
                     () -> assertNotNull(aktuelleTeilnahme.getAngemeldetAm()));
 
             final Person person = given()
-                    .pathParam("schuleId", SCHULE_SANDRA_SATZ)
-                    .get("/aktuelle-teilnahme/anmeldende-person")
+                    .get(path + "/anmeldende-person")
                     .then()
                     .statusCode(200)
                     .and()
@@ -370,9 +361,8 @@ public class SchuleResourceTest {
                             .getUserDetails(anyString(), anyString(), anyString(), anyString()));
 
             final ErrorResponse errorResponse = given()
-                    .pathParam("schuleId", SCHULE_SANDRA_SATZ)
                     .queryParam("auswertungsart", auswertungsart)
-                    .post("/aktuelle-teilnahme")
+                    .post(path)
                     .then()
                     .statusCode(409)
                     .and()
@@ -393,25 +383,20 @@ public class SchuleResourceTest {
     @Test
     @TestSecurity(user = "412b67dc-132f-465a-a3c3-468269e866cb")
     void test_loadAktuelleTeilnahme() {
-        given()
-                .pathParam("schuleId", "R67URH8B")
-                .get("/aktuelle-teilnahme")
-                .then()
-                .statusCode(200)
-                .and()
-                .extract()
-                .as(Schulteilnahme.class);
+
+        final String path = "/api/schulen/" + SCHULE_MIT_KLASSEN_FRODO + "/aktuelle-teilnahme";
+
+        given().get(path).then().statusCode(200).and().extract().as(Schulteilnahme.class);
     }
 
     @Test
     @TestSecurity(user = UUID_SANDRA_SATZ)
     void should_loadAnmeldendePerson_return_400() {
 
-        given()
-                .pathParam("schuleId", "KURZEL_MIT_UNTERSTRICH")
-                .get("/aktuelle-teilnahme/anmeldende-person")
-                .then()
-                .statusCode(400);
+        final String schuleId = "KURZEL_MIT_UNTERSTRICH";
+        final String path = "/api/schulen/" + schuleId + "/aktuelle-teilnahme/anmeldende-person";
+
+        given().get(path).then().statusCode(400);
 
         verify(authproviderRestClient, never()).getUserDetails(anyString(), anyString(), anyString(), anyString());
     }
@@ -419,11 +404,9 @@ public class SchuleResourceTest {
     @Test
     void should_loadAnmeldendePerson_return_401() {
 
-        given()
-                .pathParam("schuleId", SCHULE_SANDRA_SATZ)
-                .get("/aktuelle-teilnahme/anmeldende-person")
-                .then()
-                .statusCode(401);
+        final String path = "/api/schulen/" + SCHULE_SANDRA_SATZ + "/aktuelle-teilnahme/anmeldende-person";
+
+        given().get(path).then().statusCode(401);
 
         verify(authproviderRestClient, never()).getUserDetails(anyString(), anyString(), anyString(), anyString());
     }
@@ -432,11 +415,9 @@ public class SchuleResourceTest {
     @TestSecurity(user = UUID_LEO_LEMMA_PRIVATPERSON)
     void should_loadAnmeldendePerson_return_403_when_privatperson() {
 
-        given()
-                .pathParam("schuleId", SCHULE_SANDRA_SATZ)
-                .get("/aktuelle-teilnahme/anmeldende-person")
-                .then()
-                .statusCode(403);
+        final String path = "/api/schulen/" + SCHULE_SANDRA_SATZ + "/aktuelle-teilnahme/anmeldende-person";
+
+        given().get(path).then().statusCode(403);
 
         verify(authproviderRestClient, never()).getUserDetails(anyString(), anyString(), anyString(), anyString());
     }
@@ -445,11 +426,9 @@ public class SchuleResourceTest {
     @TestSecurity(user = UUID_SANDRA_SATZ)
     void should_loadAnmeldendePerson_return_403_when_nicht_erlaubte_schule() {
 
-        given()
-                .pathParam("schuleId", SCHULE_RITA_REIHE)
-                .get("/aktuelle-teilnahme/anmeldende-person")
-                .then()
-                .statusCode(403);
+        final String path = "/api/schulen/" + SCHULE_RITA_REIHE + "/aktuelle-teilnahme/anmeldende-person";
+
+        given().get(path).then().statusCode(403);
 
         verify(authproviderRestClient, never()).getUserDetails(anyString(), anyString(), anyString(), anyString());
     }
@@ -458,11 +437,9 @@ public class SchuleResourceTest {
     @TestSecurity(user = UUID_RITA_REIHE)
     void should_loadAnmeldendePerson_return_404_when_schule_nicht_angemeldet() {
 
-        given()
-                .pathParam("schuleId", SCHULE_RITA_REIHE)
-                .get("/aktuelle-teilnahme/anmeldende-person")
-                .then()
-                .statusCode(404);
+        final String path = "/api/schulen/" + SCHULE_RITA_REIHE + "/aktuelle-teilnahme/anmeldende-person";
+
+        given().get(path).then().statusCode(404);
 
         verify(authproviderRestClient, never()).getUserDetails(anyString(), anyString(), anyString(), anyString());
     }
@@ -471,9 +448,11 @@ public class SchuleResourceTest {
     @TestSecurity(user = UUID_FRODO)
     void should_loadKlassen_return_400() {
 
+        final String schuleId = "ÜÜÜ";
+        final String path = "/api/schulen/" + schuleId + "/klassen";
+
         final ErrorResponse errorResponse = given()
-                .pathParam("schuleId", "ÜÜÜ")
-                .get("/klassen")
+                .get(path)
                 .then()
                 .statusCode(400)
                 .and()
@@ -487,7 +466,9 @@ public class SchuleResourceTest {
     @Test
     void should_loadKlassen_return_401() {
 
-        given().pathParam("schuleId", SCHULE_RITA_REIHE).get("/klassen").then().statusCode(401);
+        final String path = "/api/schulen/" + SCHULE_RITA_REIHE + "/klassen";
+
+        given().get(path).then().statusCode(401);
 
     }
 
@@ -495,7 +476,40 @@ public class SchuleResourceTest {
     @TestSecurity(user = UUID_FRODO)
     void should_loadKlassen_return_403() {
 
-        given().pathParam("schuleId", SCHULE_RITA_REIHE).get("/klassen").then().statusCode(403);
+        final String path = "/api/schulen/" + SCHULE_RITA_REIHE + "/klassen";
+
+        given().get(path).then().statusCode(403);
+
+    }
+
+    @Test
+    @TestSecurity(user = UUID_FRODO)
+    void should_nichtVorhandeneKlasseLaden_return_404() {
+
+        String path = "/api/schulen/" + SCHULE_MIT_KLASSEN_FRODO + "/klassen/bcbeb52a-4760-4e07-85e7-5ace55669965";
+
+        given().get(path).then().statusCode(404);
+
+    }
+
+    @Test
+    @TestSecurity(user = UUID_FRODO)
+    void should_nichtVorhandeneKlasseUmbenennen_return_404() {
+
+        String path = "/api/schulen/" + SCHULE_MIT_KLASSEN_FRODO + "/klassen/bcbeb52a-4760-4e07-85e7-5ace55669965";
+        KlasseRequest klasseNichtVorhandenRequest = new KlasseRequest().name("Elsterklasse").version(2);
+
+        given().contentType(ContentType.JSON).body(klasseNichtVorhandenRequest).put(path).then().statusCode(404);
+
+    }
+
+    @Test
+    @TestSecurity(user = UUID_FRODO)
+    void should_nichtVorhandeneKlasseLoeschen_return_204() {
+
+        String path = "/api/schulen/" + SCHULE_MIT_KLASSEN_FRODO + "/klassen/bcbeb52a-4760-4e07-85e7-5ace55669965";
+
+        given().delete(path).then().statusCode(204);
 
     }
 
@@ -503,36 +517,14 @@ public class SchuleResourceTest {
     @TestSecurity(user = UUID_FRODO)
     void complete_test_klassen_laden_anlegen_aendern_loeschen() {
 
-        // nicht vorhandene Klasse laden
-        String pathNichtVorhandeneKlasse = "/klassen/bcbeb52a-4760-4e07-85e7-5ace55669965";
-
-        given().pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO).get(pathNichtVorhandeneKlasse).then().statusCode(404);
-
-        // nicht vorhandene Klasse umbenennen
-        KlasseRequest klasseNichtVorhandenRequest = new KlasseRequest().name("Elsterklasse").version(2);
-        given()
-                .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
-                .contentType(ContentType.JSON)
-                .body(klasseNichtVorhandenRequest)
-                .put(pathNichtVorhandeneKlasse)
-                .then()
-                .statusCode(404);
-
-        // nicht vorhandene Klasse löschen
-        given()
-                .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
-                .delete(pathNichtVorhandeneKlasse)
-                .then()
-                .statusCode(204);
-
         // erste Klasse anlegen
+        final String path = "/api/schulen/" + SCHULE_MIT_KLASSEN_FRODO + "/klassen";
         KlasseRequest klasseRequestTuxklasse = new KlasseRequest().name("Tuxklasse").version(0);
 
         Klasse tuxklasse = given()
-                .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
                 .contentType(ContentType.JSON)
                 .body(klasseRequestTuxklasse)
-                .post("/klassen")
+                .post(path)
                 .then()
                 .statusCode(201)
                 .and()
@@ -547,10 +539,9 @@ public class SchuleResourceTest {
 
         // klasse ein zweites Mal anlegen
         final ErrorResponse errorResponse = given()
-                .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
                 .contentType(ContentType.JSON)
                 .body(klasseRequestTuxklasse)
-                .post("/klassen")
+                .post(path)
                 .then()
                 .statusCode(409)
                 .and()
@@ -562,23 +553,10 @@ public class SchuleResourceTest {
         // zweite Klasse anlegen
         KlasseRequest klasseRequestFuchsklasse = new KlasseRequest().name("Fuchsklasse").version(0);
 
-        given()
-                .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
-                .contentType(ContentType.JSON)
-                .body(klasseRequestFuchsklasse)
-                .post("/klassen")
-                .then()
-                .statusCode(201);
+        given().contentType(ContentType.JSON).body(klasseRequestFuchsklasse).post(path).then().statusCode(201);
 
         // alle Klassen laden
-        Klasse[] klassen = given()
-                .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
-                .get("/klassen")
-                .then()
-                .statusCode(200)
-                .and()
-                .extract()
-                .as(Klasse[].class);
+        Klasse[] klassen = given().get(path).then().statusCode(200).and().extract().as(Klasse[].class);
 
         assertAll(() -> assertEquals(2, klassen.length), () -> assertEquals("Fuchsklasse", klassen[0].getName()),
                 () -> assertEquals(SCHULE_MIT_KLASSEN_FRODO, klassen[0].getSchulkuerzel()),
@@ -586,25 +564,24 @@ public class SchuleResourceTest {
                 () -> assertEquals(SCHULE_MIT_KLASSEN_FRODO, klassen[1].getSchulkuerzel()));
 
         // erste klasse laden
-        final Klasse tuxklasseLoaded = given()
-                .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
-                .get("/klassen/" + uuidTuxklasse)
+        final KlasseDetails tuxklasseLoaded = given()
+                .get(path + "/" + uuidTuxklasse)
                 .then()
                 .statusCode(200)
                 .and()
                 .extract()
-                .as(Klasse.class);
+                .as(KlasseDetails.class);
 
         assertAll(() -> assertEquals("Tuxklasse", tuxklasseLoaded.getName()),
-                () -> assertEquals(uuidTuxklasse, tuxklasseLoaded.getUuid()));
+                () -> assertEquals(uuidTuxklasse, tuxklasseLoaded.getUuid()),
+                () -> assertEquals(0, tuxklasseLoaded.getKinder().size()));
 
         // erste Klasse umbenennen - UK
         KlasseRequest renameTuxklasseToFuchsklasse = new KlasseRequest().name("Fuchsklasse").version(0);
         final ErrorResponse errorResponseRename = given()
-                .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
                 .contentType(ContentType.JSON)
                 .body(renameTuxklasseToFuchsklasse)
-                .put("/klassen/" + uuidTuxklasse)
+                .put(path + "/" + uuidTuxklasse)
                 .then()
                 .statusCode(409)
                 .and()
@@ -616,10 +593,9 @@ public class SchuleResourceTest {
         // erste Klasse umbenennen
         KlasseRequest renameTuxklasseToLuchsklasse = new KlasseRequest().name("Luchsklasse").version(0);
         final Klasse luchsKlasse = given()
-                .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
                 .contentType(ContentType.JSON)
                 .body(renameTuxklasseToLuchsklasse)
-                .put("/klassen/" + uuidTuxklasse)
+                .put(path + "/" + uuidTuxklasse)
                 .then()
                 .statusCode(200)
                 .and()
@@ -632,10 +608,9 @@ public class SchuleResourceTest {
         // erste Klasse umbenennen mit veralteter Version
         KlasseRequest renameOlderVersionTuxklasse = new KlasseRequest().name("Entenklasse").version(0);
         final ErrorResponse errorResponse2 = given()
-                .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
                 .contentType(ContentType.JSON)
                 .body(renameOlderVersionTuxklasse)
-                .put("/klassen/" + uuidTuxklasse)
+                .put(path + "/" + uuidTuxklasse)
                 .then()
                 .statusCode(409)
                 .and()
@@ -645,16 +620,11 @@ public class SchuleResourceTest {
         assertEquals("Die Klasse wurde in der Zwischenzeit geändert.", errorResponse2.getMessage());
 
         // erste Klasse löschen
-        given()
-                .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
-                .delete("/klassen/" + uuidTuxklasse)
-                .then()
-                .statusCode(204);
+        given().delete(path + "/" + uuidTuxklasse).then().statusCode(204);
 
         // alle Klassen laden
         Klasse[] klassenNachDemLoeschenDerErstenKlasse = given()
-                .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
-                .get("/klassen")
+                .get(path)
                 .then()
                 .statusCode(200)
                 .and()
@@ -666,34 +636,28 @@ public class SchuleResourceTest {
                 () -> assertEquals(SCHULE_MIT_KLASSEN_FRODO, klassen[0].getSchulkuerzel()));
 
         // alle klassen löschen
-        given().pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO).delete("/klassen").then().statusCode(204);
+        given().delete(path).then().statusCode(204);
 
         // nochmal lesen
-        Klasse[] klassenNachLoeschen = given()
-                .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
-                .get("/klassen")
-                .then()
-                .statusCode(200)
-                .and()
-                .extract()
-                .as(Klasse[].class);
+        Klasse[] klassenNachLoeschen = given().get(path).then().statusCode(200).and().extract().as(Klasse[].class);
 
         assertEquals(0, klassenNachLoeschen.length);
 
         // alle Klassen löschen ist idempotent
-        given().pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO).delete("/klassen").then().statusCode(204);
+        given().delete(path).then().statusCode(204);
     }
 
     @Test
     @TestSecurity(user = UUID_FRODO)
     void should_klasseAnlegen_return_400() {
+
+        final String path = "/api/schulen/" + SCHULE_MIT_KLASSEN_FRODO + "/klassen";
         KlasseRequest klasseRequest = new KlasseRequest().name("Лисы").version(0);
 
         final ErrorResponse errorResponse = given()
-                .pathParam("schuleId", "ÜÜÜ")
                 .contentType(ContentType.JSON)
                 .body(klasseRequest)
-                .post("/klassen")
+                .post(path)
                 .then()
                 .statusCode(400)
                 .and()
@@ -705,37 +669,30 @@ public class SchuleResourceTest {
 
     @Test
     void should_klasseAnlegen_return_401() {
+        final String path = "/api/schulen/" + SCHULE_MIT_KLASSEN_FRODO + "/klassen";
         KlasseRequest klasseRequest = new KlasseRequest().name("Füchse").version(0);
 
-        given()
-                .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
-                .contentType(ContentType.JSON)
-                .body(klasseRequest)
-                .post("/klassen")
-                .then()
-                .statusCode(401);
+        given().contentType(ContentType.JSON).body(klasseRequest).post(path).then().statusCode(401);
     }
 
     @Test
     @TestSecurity(user = UUID_FRODO)
     void should_klasseAnlegen_return_403() {
+
+        final String path = "/api/schulen/" + SCHULE_RITA_REIHE + "/klassen";
         KlasseRequest klasseRequest = new KlasseRequest().name("Füchse").version(0);
 
-        given()
-                .pathParam("schuleId", SCHULE_RITA_REIHE)
-                .contentType(ContentType.JSON)
-                .body(klasseRequest)
-                .post("/klassen")
-                .then()
-                .statusCode(403);
+        given().contentType(ContentType.JSON).body(klasseRequest).post(path).then().statusCode(403);
     }
 
     @Test
     @TestSecurity(user = UUID_FRODO)
     void should_alleKlassenLoeschen_return_400() {
+
+        final String path = "/api/schulen/ÜÜÜ/klassen";
+
         final ErrorResponse errorResponse = given()
-                .pathParam("schuleId", "ÜÜÜ")
-                .delete("/klassen")
+                .delete(path)
                 .then()
                 .statusCode(400)
                 .and()
@@ -747,75 +704,67 @@ public class SchuleResourceTest {
 
     @Test
     void should_alleKlassenLoeschen_return_401() {
-        given().pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO).delete("/klassen").then().statusCode(401);
+        final String path = "/api/schulen/" + SCHULE_MIT_KLASSEN_FRODO + "/klassen";
+        given().delete(path).then().statusCode(401);
     }
 
     @Test
     @TestSecurity(user = UUID_FRODO)
     void should_alleKlassenLoeschen_return_403() {
-        given().pathParam("schuleId", SCHULE_RITA_REIHE).delete("/klassen").then().statusCode(403);
+        final String path = "/api/schulen/" + SCHULE_RITA_REIHE + "/klassen";
+        given().delete(path).then().statusCode(403);
     }
 
     @Test
     @TestSecurity(user = UUID_FRODO)
     void should_loadKlasse_return_400() {
 
-        given().pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO).get("/klassen/abcde").then().statusCode(400);
+        final String path = "/api/schulen/" + SCHULE_MIT_KLASSEN_FRODO + "/klassen/ÜÜÜÜ";
+
+        given().get(path).then().statusCode(400);
 
     }
 
     @Test
     void should_loadKlasse_return_401() {
 
-        given().pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO).get(PATH_KLASSE).then().statusCode(401);
+        final String path = "/api/schulen/" + SCHULE_MIT_KLASSEN_FRODO + PATH_KLASSE;
+        given().get(path).then().statusCode(401);
 
     }
 
     @Test
     @TestSecurity(user = UUID_FRODO)
     void should_loadKlasse_return_403() {
-        given().pathParam("schuleId", SCHULE_RITA_REIHE).get(PATH_KLASSE).then().statusCode(403);
+        final String path = "/api/schulen/" + SCHULE_RITA_REIHE + PATH_KLASSE;
+        given().get(path).then().statusCode(403);
     }
 
     @Test
     @TestSecurity(user = UUID_FRODO)
     void should_klasseAendern_return_400() {
 
+        final String path = "/api/schulen/" + SCHULE_MIT_KLASSEN_FRODO + PATH_KLASSE;
         final KlasseRequest klasseRequest = new KlasseRequest().name("Лисы").version(0);
-        given()
-                .pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO)
-                .contentType(ContentType.JSON)
-                .body(klasseRequest)
-                .put(PATH_KLASSE)
-                .then()
-                .statusCode(400);
+        given().contentType(ContentType.JSON).body(klasseRequest).put(path).then().statusCode(400);
     }
 
     @Test
     void should_klasseAendern_return_401() {
 
+        final String path = "/api/schulen/" + SCHULE_RITA_REIHE + PATH_KLASSE;
         final KlasseRequest klasseRequest = new KlasseRequest().name("Elsterklasse").version(0);
-        given()
-                .pathParam("schuleId", SCHULE_RITA_REIHE)
-                .contentType(ContentType.JSON)
-                .body(klasseRequest)
-                .put(PATH_KLASSE)
-                .then()
-                .statusCode(401);
+        given().contentType(ContentType.JSON).body(klasseRequest).put(path).then().statusCode(401);
     }
 
     @Test
     @TestSecurity(user = UUID_FRODO)
     void should_klasseAendern_return_403() {
 
+        final String path = "/api/schulen/" + SCHULE_RITA_REIHE + PATH_KLASSE;
         final KlasseRequest klasseRequest = new KlasseRequest().name("Elsterklasse").version(0);
-        given()
-                .pathParam("schuleId", SCHULE_RITA_REIHE)
-                .contentType(ContentType.JSON)
-                .body(klasseRequest)
-                .put(PATH_KLASSE)
-                .then()
-                .statusCode(403);
+
+        given().contentType(ContentType.JSON).body(klasseRequest).put(path).then().statusCode(403);
 
     }
 
@@ -823,19 +772,23 @@ public class SchuleResourceTest {
     @TestSecurity(user = UUID_FRODO)
     void should_klasseLoeschen_return_400() {
 
-        given().pathParam("schuleId", SCHULE_MIT_KLASSEN_FRODO).delete("/klassen/abcde").then().statusCode(400);
+        final String path = "/api/schulen/" + SCHULE_RITA_REIHE + "/klassen/ÜÜÜ";
+
+        given().delete(path).then().statusCode(400);
 
     }
 
     @Test
     void should_klasseLoeschen_return_401() {
-
+        final String path = "/api/schulen/" + SCHULE_RITA_REIHE + PATH_KLASSE;
+        given().delete(path).then().statusCode(401);
     }
 
     @Test
     @TestSecurity(user = UUID_FRODO)
     void should_klasseLoeschen_return_403() {
-
+        final String path = "/api/schulen/" + SCHULE_RITA_REIHE + PATH_KLASSE;
+        given().delete(path).then().statusCode(403);
     }
 
 }

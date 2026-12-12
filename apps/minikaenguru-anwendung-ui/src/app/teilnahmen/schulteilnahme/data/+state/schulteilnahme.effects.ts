@@ -17,6 +17,7 @@ import { lehrpersonBerechtigungVerweigert } from '../../../../lehrperson/api/leh
 import { selectSchuleWettbewerbskontext } from '../../../../schule/api/public-schule.selectors';
 import {
     Klasse,
+    KlasseDetails,
     KlasseDialogData,
     KlasseDialogResult,
     KlasseRequest,
@@ -226,6 +227,43 @@ export class SchulteilnahmeEffects {
                         'klasse',
                         klasse.uuid,
                     ]);
+                })
+            ),
+        { dispatch: false }
+    );
+
+    readonly klasseDetailsLaden$ = createEffect(() =>
+        this.#actions.pipe(
+            ofType(SchulteilnahmeActions.klasseDetailsLaden),
+            switchMap(({ klasse }) =>
+                this.#httpService.loadKlasseDetails(klasse.schulkuerzel, klasse.uuid).pipe(
+                    map((klasseDetails: KlasseDetails) =>
+                        SchulteilnahmeActions.klasseDetailsGeladen({ klasseDetails })
+                    ),
+                    catchError((error: Error) => of(SchulteilnahmeActions.klasseDetailsLadenFailed({ klasse, error })))
+                )
+            )
+        )
+    );
+
+    readonly klasseDetailsLadenFailed$ = createEffect(
+        () =>
+            this.#actions.pipe(
+                ofType(SchulteilnahmeActions.klasseDetailsLadenFailed),
+                map(action => ({ errorContext: mapToErrorContext(action.error, true) })),
+                tap(({ errorContext }) => {
+                    switch (errorContext.httpStatus) {
+                        case 403:
+                            this.#messagePublisher.publishError(errorContext.message);
+                            break;
+                        case 404:
+                            this.#messagePublisher.publishWarning('Die Klasse existiert nicht oder nicht mehr.');
+                            break;
+                        case 401:
+                            break;
+                        default:
+                            this.#messagePublisher.publishError('Die Kinder konnten nicht geladen werden');
+                    }
                 })
             ),
         { dispatch: false }

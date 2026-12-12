@@ -6,7 +6,7 @@ import { Auswertungsart, AUSWERUNGSART } from '../../model/teilnahme.model';
 import { Schule } from '../../../core/model/schulkatalog.model';
 import { MINIKAENGURU_ANWENDUNG_CONFIGURATION } from '../../../config/minikaenguru-anwendung.configuration';
 import { SchulteilnahmeHttpService } from './schulteilnahme-http.service';
-import { Klasse, KlasseRequest } from '../model/schulteilnahme.model';
+import { Klasse, KlasseDetails, KlasseRequest, Schulkind } from '../model/schulteilnahme.model';
 import { Schulteilnahme } from '../model/schulteilnahme.model';
 
 describe('SchulteilnahmeHttpService', () => {
@@ -45,6 +45,43 @@ describe('SchulteilnahmeHttpService', () => {
             version: 0,
         },
     ];
+
+    const kinderFuchsklasse: Schulkind[] = [
+        {
+            uuid: 'KIND-1',
+            teilnahmekuerzel: klassen[0].schulkuerzel,
+            klasseId: klassen[0].uuid,
+            klassenstufe: 'EINS',
+            sprache: 'DE',
+            vorname: 'Arthur',
+            nachname: 'Engel',
+            potenzielleDublette: false,
+            version: 0,
+        },
+        {
+            uuid: 'KIND-2',
+            teilnahmekuerzel: klassen[0].schulkuerzel,
+            klasseId: klassen[0].uuid,
+            klassenstufe: 'EINS',
+            sprache: 'DE',
+            vorname: 'Amelie',
+            nachname: 'Emaille',
+            potenzielleDublette: false,
+            wettbewerbsergebnis: {
+                punkte: '28,75',
+                kaengurusprung: 4,
+            },
+            version: 0,
+        },
+    ];
+
+    const fuchsklasseDetails: KlasseDetails = {
+        name: 'Fuchsklasse',
+        schulkuerzel: 'S1234567',
+        uuid: 'abcdef',
+        kinder: kinderFuchsklasse,
+        version: 0,
+    };
 
     it('schuleAnmelden ruft den vereinbarten Pfad mit POST und Auswertungsart auf', () => {
         const schulkuerzel = 'S1234567';
@@ -384,6 +421,46 @@ describe('SchulteilnahmeHttpService', () => {
             );
 
             const options = httpClientMock.delete.mock.calls[0][1];
+            expect(options.context.get(ERROR_MESSAGE_HANDLED_LOCALLY)).toBe(true);
+        } finally {
+            subscription.unsubscribe();
+        }
+    });
+
+    it('loadKlasseDetails ruft den vereinbarten Pfad mit GET auf', () => {
+        const apiUrl = 'https://example.test';
+        const expectedPath = '/api/schulen/S1234567/klassen/abcdef';
+
+        const httpClientMock = {
+            get: vi.fn().mockReturnValue(of(fuchsklasseDetails)),
+        };
+
+        TestBed.configureTestingModule({
+            providers: [
+                SchulteilnahmeHttpService,
+                { provide: HttpClient, useValue: httpClientMock },
+                {
+                    provide: MINIKAENGURU_ANWENDUNG_CONFIGURATION,
+                    useValue: { apiUrl },
+                },
+            ],
+        });
+
+        const service = TestBed.inject(SchulteilnahmeHttpService);
+
+        const subscription = service.loadKlasseDetails(klassen[0].schulkuerzel, klassen[0].uuid).subscribe();
+
+        try {
+            expect(httpClientMock.get).toHaveBeenCalledExactlyOnceWith(
+                apiUrl + expectedPath,
+                expect.objectContaining({
+                    context: expect.any(HttpContext),
+                    withCredentials: true,
+                })
+            );
+
+            const options = httpClientMock.get.mock.calls[0][1];
+
             expect(options.context.get(ERROR_MESSAGE_HANDLED_LOCALLY)).toBe(true);
         } finally {
             subscription.unsubscribe();

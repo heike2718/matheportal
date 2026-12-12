@@ -158,10 +158,10 @@ describe('TeilnahmeFacade', () => {
                 version: 0,
             };
 
-            facade.klasseAusRouteErmittelt(klasse);
+            facade.ensureKlasseDetailsGeladen(klasse);
 
             expect(dispatchSpy).toHaveBeenCalledTimes(1);
-            expect(dispatchSpy).toHaveBeenCalledWith(SchulteilnahmeActions.klasseAusRouteErmittelt({ klasse }));
+            expect(dispatchSpy).toHaveBeenCalledWith(SchulteilnahmeActions.klasseDetailsLaden({ klasse }));
         });
 
         it('should dispatch the correct action on klassenLaden', () => {

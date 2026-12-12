@@ -5,7 +5,7 @@ import { Auswertungsart } from '../../model/teilnahme.model';
 import { Observable } from 'rxjs';
 import { paths } from '../../../generated/api-types';
 import { ERROR_MESSAGE_HANDLED_LOCALLY } from '@matheportal/feedback-contracts';
-import { Klasse, KlasseRequest, Schulteilnahme, Person } from '../model/schulteilnahme.model';
+import { Klasse, KlasseRequest, Schulteilnahme, Person, KlasseDetails } from '../model/schulteilnahme.model';
 
 @Injectable()
 export class SchulteilnahmeHttpService {
@@ -64,6 +64,21 @@ export class SchulteilnahmeHttpService {
         const pathTemplate: keyof paths = '/api/schulen/{schuleId}/klassen';
         const path = pathTemplate.replace('{schuleId}', schulkuerzel);
         return this.#httpClient.get<Klasse[]>(this.#config.apiUrl + path, {
+            context: new HttpContext().set(ERROR_MESSAGE_HANDLED_LOCALLY, true),
+            withCredentials: true,
+        });
+    }
+
+    /**
+     * Läd die Details der Klasse
+     * @param schulkuerzel string
+     * @param klasseId string
+     * @returns Observable von KlasseDetails
+     */
+    public loadKlasseDetails(schulkuerzel: string, klasseId: string): Observable<KlasseDetails> {
+        const pathTemplate: keyof paths = '/api/schulen/{schuleId}/klassen/{klasseId}';
+        const path = pathTemplate.replace('{schuleId}', schulkuerzel).replace('{klasseId}', klasseId);
+        return this.#httpClient.get<KlasseDetails>(this.#config.apiUrl + path, {
             context: new HttpContext().set(ERROR_MESSAGE_HANDLED_LOCALLY, true),
             withCredentials: true,
         });

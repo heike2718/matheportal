@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Klasse, Schulteilnahme } from '../../model/schulteilnahme.model';
+import { Klasse, KlasseDetails, Schulkind, Schulteilnahme } from '../../model/schulteilnahme.model';
 import { Schule } from '../../../../core/model/schulkatalog.model';
 
 export function createSchulteilnahmeEffectsTestdaten() {
@@ -98,10 +98,57 @@ export function createSchulteilnahmeEffectsTestdaten() {
         },
     ];
 
+    const kinderFuchsklasse: Schulkind[] = [
+        {
+            uuid: 'KIND-1',
+            teilnahmekuerzel: klassen[0].schulkuerzel,
+            klasseId: klassen[0].uuid,
+            klassenstufe: 'EINS',
+            sprache: 'DE',
+            vorname: 'Arthur',
+            nachname: 'Engel',
+            potenzielleDublette: false,
+            version: 0,
+        },
+        {
+            uuid: 'KIND-2',
+            teilnahmekuerzel: klassen[0].schulkuerzel,
+            klasseId: klassen[0].uuid,
+            klassenstufe: 'EINS',
+            sprache: 'DE',
+            vorname: 'Amelie',
+            nachname: 'Emaille',
+            potenzielleDublette: false,
+            wettbewerbsergebnis: {
+                punkte: '28,75',
+                kaengurusprung: 4,
+            },
+            version: 0,
+        },
+    ];
+
+    const fuchsklasseDetails: KlasseDetails = {
+        name: 'Fuchsklasse',
+        schulkuerzel: 'S1234567',
+        uuid: 'abcdef',
+        kinder: kinderFuchsklasse,
+        version: 0,
+    };
+
+    const tuxklasseDetails: KlasseDetails = {
+        name: 'Tuxklasse',
+        schulkuerzel: 'S1234567',
+        uuid: '123456',
+        kinder: [],
+        version: 0,
+    };
+
     return {
         teilnahme,
         klassen,
         klassenAndereSchule,
+        fuchsklasseDetails,
+        tuxklasseDetails,
         fehler,
     };
 }

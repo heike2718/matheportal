@@ -24,6 +24,7 @@ export function setupSchulteilnahmeEffectsTest() {
         schuleAnmelden: vi.fn(),
         loadAnmeldendePerson: vi.fn(),
         loadKlassen: vi.fn(),
+        loadKlasseDetails: vi.fn(),
         klasseAnlegen: vi.fn(),
         klasseAendern: vi.fn(),
         klasseLoeschen: vi.fn(),

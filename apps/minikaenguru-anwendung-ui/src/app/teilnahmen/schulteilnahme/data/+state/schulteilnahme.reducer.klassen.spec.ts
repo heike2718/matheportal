@@ -3,7 +3,8 @@ import { SchulteilnahmeActions } from './schulteilnahme.actions';
 import { createSchulteilnahmeTestdaten } from './schulteilnahme.reducer.testdaten';
 
 describe('schulteilnahmeReducer: Klassen', () => {
-    const { teilnahme, person, klassen, klassenAndereSchule, fehler } = createSchulteilnahmeTestdaten();
+    const { teilnahme, person, klassen, klassenAndereSchule, fuchsklasseDetails, tuxklasseDetails, fehler } =
+        createSchulteilnahmeTestdaten();
 
     describe('klassenLaden', () => {
         it('should reset klassen and klassenLoadState when teilname undefined', () => {
@@ -13,6 +14,7 @@ describe('schulteilnahmeReducer: Klassen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             };
 
@@ -27,6 +29,7 @@ describe('schulteilnahmeReducer: Klassen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen: [],
                 klassenLoadState: 'not-loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             });
         });
@@ -46,7 +49,8 @@ describe('schulteilnahmeReducer: Klassen', () => {
                     anmeldendePersonLoadState: 'loaded',
                     klassen,
                     klassenLoadState,
-                    ausgewaehlteKlasse: undefined,
+                    klasseDetailsLoadState: 'loaded',
+                    ausgewaehlteKlasse: fuchsklasseDetails,
                 };
 
                 const state = schulteilnahmeFeature.reducer(
@@ -85,6 +89,7 @@ describe('schulteilnahmeReducer: Klassen', () => {
                     anmeldendePersonLoadState: 'loaded',
                     klassen: [],
                     klassenLoadState: 'not-loaded',
+                    klasseDetailsLoadState: 'not-loaded',
                     ausgewaehlteKlasse: undefined,
                 });
             }
@@ -105,7 +110,8 @@ describe('schulteilnahmeReducer: Klassen', () => {
                     anmeldendePersonLoadState: 'loaded',
                     klassen,
                     klassenLoadState,
-                    ausgewaehlteKlasse: undefined,
+                    klasseDetailsLoadState: 'loaded',
+                    ausgewaehlteKlasse: fuchsklasseDetails,
                 };
 
                 const state = schulteilnahmeFeature.reducer(
@@ -117,7 +123,7 @@ describe('schulteilnahmeReducer: Klassen', () => {
             }
         );
 
-        it.each(['loaded', 'not-found', 'technical-error', 'forbidden'] as const)(
+        it.each(['loaded', 'not-found', 'technical-error', 'unauthorized', 'forbidden'] as const)(
             'should reset klassen and klassenLoadState when teilnahme belongs to another school and klassenLoadState is %s',
             klassenLoadState => {
                 const previousState: SchulteilnahmeState = {
@@ -132,7 +138,8 @@ describe('schulteilnahmeReducer: Klassen', () => {
                     anmeldendePersonLoadState: 'loaded',
                     klassen,
                     klassenLoadState,
-                    ausgewaehlteKlasse: undefined,
+                    klasseDetailsLoadState: 'technical-error',
+                    ausgewaehlteKlasse: fuchsklasseDetails,
                 };
 
                 const state = schulteilnahmeFeature.reducer(
@@ -171,59 +178,9 @@ describe('schulteilnahmeReducer: Klassen', () => {
                     anmeldendePersonLoadState: 'loaded',
                     klassen: [],
                     klassenLoadState: 'not-loaded',
+                    klasseDetailsLoadState: 'not-loaded',
                     ausgewaehlteKlasse: undefined,
                 });
-            }
-        );
-
-        it('should preserve the state when klassenLoadState is unauthorized and teilnahme belongs to another school', () => {
-            const previousState: SchulteilnahmeState = {
-                teilnahme: {
-                    ...teilnahme,
-                    angemeldetDurch: {
-                        schulkuerzel: 'S1234567',
-                        fullName: 'Rita Reihe',
-                    },
-                },
-                teilnahmeLoadState: 'loaded',
-                anmeldendePersonLoadState: 'loaded',
-                klassen,
-                klassenLoadState: 'unauthorized',
-                ausgewaehlteKlasse: undefined,
-            };
-
-            const state = schulteilnahmeFeature.reducer(
-                previousState,
-                SchulteilnahmeActions.klassenLaden({ schulkuerzel: '7654321S' })
-            );
-
-            expect(state).toBe(previousState);
-        });
-
-        it.each(['unauthorized', 'forbidden'] as const)(
-            'should preserve klassen and klassenLoadState when teilnahme belongs to the same school and klassenLoadState is %s',
-            klassenLoadState => {
-                const previousState: SchulteilnahmeState = {
-                    teilnahme: {
-                        ...teilnahme,
-                        angemeldetDurch: {
-                            schulkuerzel: 'S1234567',
-                            fullName: 'Rita Reihe',
-                        },
-                    },
-                    teilnahmeLoadState: 'loaded',
-                    anmeldendePersonLoadState: 'loaded',
-                    klassen,
-                    klassenLoadState,
-                    ausgewaehlteKlasse: undefined,
-                };
-
-                const state = schulteilnahmeFeature.reducer(
-                    previousState,
-                    SchulteilnahmeActions.klassenLaden({ schulkuerzel: 'S1234567' })
-                );
-
-                expect(state).toBe(previousState);
             }
         );
     });
@@ -236,7 +193,8 @@ describe('schulteilnahmeReducer: Klassen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
-                ausgewaehlteKlasse: undefined,
+                klasseDetailsLoadState: 'loaded',
+                ausgewaehlteKlasse: fuchsklasseDetails,
             };
 
             const state = schulteilnahmeFeature.reducer(
@@ -250,38 +208,45 @@ describe('schulteilnahmeReducer: Klassen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen: [],
                 klassenLoadState: 'not-loaded',
-                ausgewaehlteKlasse: undefined,
+                klasseDetailsLoadState: 'loaded',
+                ausgewaehlteKlasse: {
+                    name: 'Fuchsklasse',
+                    schulkuerzel: 'S1234567',
+                    uuid: 'abcdef',
+                    kinder: [
+                        {
+                            uuid: 'KIND-1',
+                            teilnahmekuerzel: klassen[0].schulkuerzel,
+                            klasseId: klassen[0].uuid,
+                            klassenstufe: 'EINS',
+                            sprache: 'DE',
+                            vorname: 'Arthur',
+                            nachname: 'Engel',
+                            potenzielleDublette: false,
+                            version: 0,
+                        },
+                        {
+                            uuid: 'KIND-2',
+                            teilnahmekuerzel: klassen[0].schulkuerzel,
+                            klasseId: klassen[0].uuid,
+                            klassenstufe: 'EINS',
+                            sprache: 'DE',
+                            vorname: 'Amelie',
+                            nachname: 'Emaille',
+                            potenzielleDublette: false,
+                            wettbewerbsergebnis: {
+                                punkte: '28,75',
+                                kaengurusprung: 4,
+                            },
+                            version: 0,
+                        },
+                    ],
+                    version: 0,
+                },
             });
         });
 
-        it.each(['unauthorized', 'forbidden', 'loaded', 'not-found', 'technical-error'] as const)(
-            'should preserve the state when teilnahme belongs to the same school and klassenLoadState is %s',
-            klassenLoadState => {
-                const previousState: SchulteilnahmeState = {
-                    teilnahme: {
-                        ...teilnahme,
-                        angemeldetDurch: {
-                            schulkuerzel: 'S1234567',
-                            fullName: 'Rita Reihe',
-                        },
-                    },
-                    teilnahmeLoadState: 'loaded',
-                    anmeldendePersonLoadState: 'loaded',
-                    klassen,
-                    klassenLoadState,
-                    ausgewaehlteKlasse: undefined,
-                };
-
-                const state = schulteilnahmeFeature.reducer(
-                    previousState,
-                    SchulteilnahmeActions.klassenNeuLaden({ schulkuerzel: 'S1234567' })
-                );
-
-                expect(state).toBe(previousState);
-            }
-        );
-
-        it.each(['loaded', 'not-found', 'technical-error', 'forbidden'] as const)(
+        it.each(['unauthorized', 'forbidden', 'loaded', 'not-found', 'technical-error', 'forbidden'] as const)(
             'should reset klassen and klassenLoadState when teilnahme belongs to another school and klassenLoadState is %s',
             klassenLoadState => {
                 const previousState: SchulteilnahmeState = {
@@ -296,7 +261,8 @@ describe('schulteilnahmeReducer: Klassen', () => {
                     anmeldendePersonLoadState: 'loaded',
                     klassen,
                     klassenLoadState,
-                    ausgewaehlteKlasse: undefined,
+                    klasseDetailsLoadState: 'loaded',
+                    ausgewaehlteKlasse: fuchsklasseDetails,
                 };
 
                 const state = schulteilnahmeFeature.reducer(
@@ -335,64 +301,48 @@ describe('schulteilnahmeReducer: Klassen', () => {
                     anmeldendePersonLoadState: 'loaded',
                     klassen: [],
                     klassenLoadState: 'not-loaded',
-                    ausgewaehlteKlasse: undefined,
+                    klasseDetailsLoadState: 'loaded',
+                    ausgewaehlteKlasse: {
+                        name: 'Fuchsklasse',
+                        schulkuerzel: 'S1234567',
+                        uuid: 'abcdef',
+                        kinder: [
+                            {
+                                uuid: 'KIND-1',
+                                teilnahmekuerzel: klassen[0].schulkuerzel,
+                                klasseId: klassen[0].uuid,
+                                klassenstufe: 'EINS',
+                                sprache: 'DE',
+                                vorname: 'Arthur',
+                                nachname: 'Engel',
+                                potenzielleDublette: false,
+                                version: 0,
+                            },
+                            {
+                                uuid: 'KIND-2',
+                                teilnahmekuerzel: klassen[0].schulkuerzel,
+                                klasseId: klassen[0].uuid,
+                                klassenstufe: 'EINS',
+                                sprache: 'DE',
+                                vorname: 'Amelie',
+                                nachname: 'Emaille',
+                                potenzielleDublette: false,
+                                wettbewerbsergebnis: {
+                                    punkte: '28,75',
+                                    kaengurusprung: 4,
+                                },
+                                version: 0,
+                            },
+                        ],
+                        version: 0,
+                    },
                 });
             }
         );
 
-        it('should preserve the state when klassenLoadState is unauthorized and teilnahme belongs to another school', () => {
-            const previousState: SchulteilnahmeState = {
-                teilnahme: {
-                    ...teilnahme,
-                    angemeldetDurch: {
-                        schulkuerzel: 'S1234567',
-                        fullName: 'Rita Reihe',
-                    },
-                },
-                teilnahmeLoadState: 'loaded',
-                anmeldendePersonLoadState: 'loaded',
-                klassen,
-                klassenLoadState: 'unauthorized',
-                ausgewaehlteKlasse: undefined,
-            };
-
-            const state = schulteilnahmeFeature.reducer(
-                previousState,
-                SchulteilnahmeActions.klassenNeuLaden({ schulkuerzel: '7654321S' })
-            );
-
-            expect(state).toBe(previousState);
-        });
-    });
-
-    describe('klasseAusgewaehlt', () => {
-        it('should reset klassen and klassenLoadState when teilname undefined', () => {
-            const previousState: SchulteilnahmeState = {
-                teilnahme: undefined,
-                teilnahmeLoadState: 'not-loaded',
-                anmeldendePersonLoadState: 'not-loaded',
-                klassen,
-                klassenLoadState: 'loaded',
-                ausgewaehlteKlasse: undefined,
-            };
-
-            const state = schulteilnahmeFeature.reducer(
-                previousState,
-                SchulteilnahmeActions.klasseAusgewaehlt({ klasse: klassenAndereSchule[0] })
-            );
-
-            expect(state).toEqual({
-                teilnahme: undefined,
-                teilnahmeLoadState: 'not-loaded',
-                anmeldendePersonLoadState: 'not-loaded',
-                klassen: [],
-                klassenLoadState: 'not-loaded',
-                ausgewaehlteKlasse: undefined,
-            });
-        });
-
-        it.each(['unauthorized', 'forbidden'] as const)(
-            'should preserve state when the action belongs to the same school and klassenLoadState is %s',
+        // um das Flackern zu vermeiden!!!
+        it.each(['unauthorized', 'forbidden', 'loaded', 'not-found', 'technical-error'] as const)(
+            'should preserve the state when teilnahme belongs to the same school and klassenLoadState is %s',
             klassenLoadState => {
                 const previousState: SchulteilnahmeState = {
                     teilnahme: {
@@ -406,133 +356,16 @@ describe('schulteilnahmeReducer: Klassen', () => {
                     anmeldendePersonLoadState: 'loaded',
                     klassen,
                     klassenLoadState,
-                    ausgewaehlteKlasse: undefined,
+                    klasseDetailsLoadState: klassenLoadState,
+                    ausgewaehlteKlasse: fuchsklasseDetails,
                 };
 
                 const state = schulteilnahmeFeature.reducer(
                     previousState,
-                    SchulteilnahmeActions.klasseAusgewaehlt({ klasse: klassen[0] })
+                    SchulteilnahmeActions.klassenNeuLaden({ schulkuerzel: 'S1234567' })
                 );
 
                 expect(state).toBe(previousState);
-            }
-        );
-
-        it.each(['loaded', 'not-loaded', 'not-found', 'technical-error'] as const)(
-            'should reset klassen and klassenLoadState state when the action belongs to the same school and klassenLoadState is %s',
-            klassenLoadState => {
-                const previousState: SchulteilnahmeState = {
-                    teilnahme: {
-                        ...teilnahme,
-                        angemeldetDurch: {
-                            schulkuerzel: 'S1234567',
-                            fullName: 'Rita Reihe',
-                        },
-                    },
-                    teilnahmeLoadState: 'loaded',
-                    anmeldendePersonLoadState: 'loaded',
-                    klassen,
-                    klassenLoadState,
-                    ausgewaehlteKlasse: undefined,
-                };
-
-                const state = schulteilnahmeFeature.reducer(
-                    previousState,
-                    SchulteilnahmeActions.klasseAusgewaehlt({ klasse: klassen[0] })
-                );
-
-                expect(state).toEqual({
-                    teilnahme: {
-                        angemeldetAm: '02.04.2026',
-                        angemeldetDurch: {
-                            schulkuerzel: 'S1234567',
-                            fullName: 'Rita Reihe',
-                        },
-                        anzahlKinder: 3,
-                        anzahlKlassen: 1,
-                        anzahlLoesungszettel: 2,
-                        auswertungsart: 'ONLINE',
-                        jahr: 2026,
-                        schule: {
-                            kuerzel: 'S1234567',
-                            name: 'Baumschule',
-                            ort: {
-                                land: {
-                                    kuerzel: 'DE-BB',
-                                    name: 'Brandenburg',
-                                    anzahlOrte: 456,
-                                },
-                                kuerzel: 'O1234567',
-                                name: 'Waldeck',
-                                anzahlSchulen: 13,
-                            },
-                        },
-                    },
-                    teilnahmeLoadState: 'loaded',
-                    anmeldendePersonLoadState: 'loaded',
-                    klassen: [],
-                    klassenLoadState: 'not-loaded',
-                    ausgewaehlteKlasse: undefined,
-                });
-            }
-        );
-
-        it.each(['loaded', 'not-loaded', 'not-found', 'technical-error', 'forbidden', 'unauthorized'] as const)(
-            'should reset klassen and klassenLoadState state when the action belongs to another school and klassenLoadState is %s',
-            klassenLoadState => {
-                const previousState: SchulteilnahmeState = {
-                    teilnahme: {
-                        ...teilnahme,
-                        angemeldetDurch: {
-                            schulkuerzel: 'S1234567',
-                            fullName: 'Rita Reihe',
-                        },
-                    },
-                    teilnahmeLoadState: 'loaded',
-                    anmeldendePersonLoadState: 'loaded',
-                    klassen,
-                    klassenLoadState,
-                    ausgewaehlteKlasse: undefined,
-                };
-
-                const state = schulteilnahmeFeature.reducer(
-                    previousState,
-                    SchulteilnahmeActions.klasseAusgewaehlt({ klasse: klassenAndereSchule[0] })
-                );
-
-                expect(state).toEqual({
-                    teilnahme: {
-                        angemeldetAm: '02.04.2026',
-                        angemeldetDurch: {
-                            schulkuerzel: 'S1234567',
-                            fullName: 'Rita Reihe',
-                        },
-                        anzahlKinder: 3,
-                        anzahlKlassen: 1,
-                        anzahlLoesungszettel: 2,
-                        auswertungsart: 'ONLINE',
-                        jahr: 2026,
-                        schule: {
-                            kuerzel: 'S1234567',
-                            name: 'Baumschule',
-                            ort: {
-                                land: {
-                                    kuerzel: 'DE-BB',
-                                    name: 'Brandenburg',
-                                    anzahlOrte: 456,
-                                },
-                                kuerzel: 'O1234567',
-                                name: 'Waldeck',
-                                anzahlSchulen: 13,
-                            },
-                        },
-                    },
-                    teilnahmeLoadState: 'loaded',
-                    anmeldendePersonLoadState: 'loaded',
-                    klassen: [],
-                    klassenLoadState: 'not-loaded',
-                    ausgewaehlteKlasse: undefined,
-                });
             }
         );
     });
@@ -554,6 +387,7 @@ describe('schulteilnahmeReducer: Klassen', () => {
                 anmeldendePersonLoadState: 'loaded',
                 klassen: [],
                 klassenLoadState: 'not-loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             };
 
@@ -610,6 +444,7 @@ describe('schulteilnahmeReducer: Klassen', () => {
                     },
                 ],
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             });
         });
@@ -621,6 +456,7 @@ describe('schulteilnahmeReducer: Klassen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             };
 
@@ -641,6 +477,7 @@ describe('schulteilnahmeReducer: Klassen', () => {
                     anmeldendePersonLoadState: 'loaded',
                     klassen: [],
                     klassenLoadState,
+                    klasseDetailsLoadState: 'not-loaded',
                     ausgewaehlteKlasse: undefined,
                 };
 
@@ -670,7 +507,7 @@ describe('schulteilnahmeReducer: Klassen', () => {
             { name: 'HTTP 500', error: fehler.http500, expectedLoadState: 'technical-error' },
             { name: 'unexpected error', error: fehler.unexpected, expectedLoadState: 'technical-error' },
         ] as const)(
-            'should clear classes and set klassenLoadState to $expectedLoadState for $name and the same school',
+            'should clear klassen and set klassenLoadState to $expectedLoadState for $name and the same school',
             ({ error, expectedLoadState }) => {
                 const previousState: SchulteilnahmeState = {
                     teilnahme: { ...teilnahme, angemeldetDurch: person },
@@ -678,6 +515,7 @@ describe('schulteilnahmeReducer: Klassen', () => {
                     anmeldendePersonLoadState: 'loaded',
                     klassen,
                     klassenLoadState: 'loaded',
+                    klasseDetailsLoadState: 'not-loaded',
                     ausgewaehlteKlasse: undefined,
                 };
 
@@ -720,6 +558,7 @@ describe('schulteilnahmeReducer: Klassen', () => {
                     anmeldendePersonLoadState: 'loaded',
                     klassen: [],
                     klassenLoadState: expectedLoadState,
+                    klasseDetailsLoadState: 'not-loaded',
                     ausgewaehlteKlasse: undefined,
                 });
             }
@@ -728,7 +567,7 @@ describe('schulteilnahmeReducer: Klassen', () => {
         it.each([
             { name: 'HTTP 401', error: fehler.http401 },
             { name: 'HTTP 403', error: fehler.http403 },
-            { name: 'HTTP 404', error: fehler.http404, expectedLoadState: 'not-found' },
+            { name: 'HTTP 404', error: fehler.http404 },
             { name: 'HTTP 500', error: fehler.http500 },
             { name: 'unexpected error', error: fehler.unexpected },
         ])('should ignore a late $name for another school', ({ error }) => {
@@ -738,6 +577,7 @@ describe('schulteilnahmeReducer: Klassen', () => {
                 anmeldendePersonLoadState: 'loaded',
                 klassen: error === fehler.http500 ? [] : klassen,
                 klassenLoadState: error === fehler.http500 ? 'not-loaded' : 'loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             };
 
@@ -755,10 +595,10 @@ describe('schulteilnahmeReducer: Klassen', () => {
         describe.each(fehlerBeimLaden)('without teilnahme and $name', ({ error }) => {
             it.each(['not-loaded', 'unauthorized', 'forbidden', 'not-found', 'technical-error'] as const)(
                 'should ignore the error when teilnahmeLoadState is %s',
-                teilnahmeLoadState => {
+                klassenLoadState => {
                     const previousState: SchulteilnahmeState = {
                         ...initialSchulteilnahmeState,
-                        teilnahmeLoadState,
+                        klassenLoadState,
                     };
 
                     const state = schulteilnahmeFeature.reducer(
@@ -796,7 +636,8 @@ describe('schulteilnahmeReducer: Klassen', () => {
                     anmeldendePersonLoadState: 'loaded',
                     klassen,
                     klassenLoadState: 'loaded',
-                    ausgewaehlteKlasse: undefined,
+                    klasseDetailsLoadState: 'loaded',
+                    ausgewaehlteKlasse: fuchsklasseDetails,
                 };
 
                 const state = schulteilnahmeFeature.reducer(
@@ -838,6 +679,7 @@ describe('schulteilnahmeReducer: Klassen', () => {
                     anmeldendePersonLoadState: 'loaded',
                     klassen: [],
                     klassenLoadState: expectedLoadState,
+                    klasseDetailsLoadState: 'not-loaded',
                     ausgewaehlteKlasse: undefined,
                 });
             }
@@ -854,7 +696,8 @@ describe('schulteilnahmeReducer: Klassen', () => {
                 anmeldendePersonLoadState: 'loaded',
                 klassen: error === fehler.http500 ? [] : klassen,
                 klassenLoadState: error === fehler.http500 ? 'not-loaded' : 'loaded',
-                ausgewaehlteKlasse: undefined,
+                klasseDetailsLoadState: 'loaded',
+                ausgewaehlteKlasse: fuchsklasseDetails,
             };
 
             const state = schulteilnahmeFeature.reducer(
@@ -881,7 +724,8 @@ describe('schulteilnahmeReducer: Klassen', () => {
                 anmeldendePersonLoadState: 'loaded',
                 klassen: error === fehler.http500 ? [] : klassen,
                 klassenLoadState: error === fehler.http500 ? 'not-loaded' : 'loaded',
-                ausgewaehlteKlasse: undefined,
+                klasseDetailsLoadState: 'loaded',
+                ausgewaehlteKlasse: fuchsklasseDetails,
             };
 
             const state = schulteilnahmeFeature.reducer(

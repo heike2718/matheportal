@@ -128,7 +128,8 @@ public class WettbewerbsdurchfuehrendeService {
         final WettbewerbsdurchfuehrenderEntity entity = loadWettbewerbsdurchfuehrendenAndAuditMissing("Schulen laden");
 
         if (Wettbewerbsdurchfuehrungsart.PRIVAT == entity.getArt()) {
-            final String message = "Schulen laden: Benutzer ist Privatperson";
+            final String message = "Schulen laden: Benutzer " + securityIdentity.getPrincipal().getName()
+                    + " ist Privatperson";
             auditEventService.recordAuditEvent(AuditEventType.ACCESS_DENIED, message);
             throw new MinikaenguruAuthorizationException(message);
         }
@@ -149,7 +150,8 @@ public class WettbewerbsdurchfuehrendeService {
                 "Wettbewerbskontext laden");
 
         if (Wettbewerbsdurchfuehrungsart.SCHULE == entity.getArt()) {
-            final String message = "Wettbewerbskontext laden: Benutzer ist Lehrperson.";
+            final String message = "Wettbewerbskontext laden: Benutzer " + securityIdentity.getPrincipal().getName()
+                    + " ist Lehrperson.";
             auditEventService.recordAuditEvent(AuditEventType.ACCESS_DENIED, message);
             throw new MinikaenguruAuthorizationException(message);
         }
@@ -172,11 +174,13 @@ public class WettbewerbsdurchfuehrendeService {
      */
     public WettbewerbsdurchfuehrenderEntity loadWettbewerbsdurchfuehrendenAndAuditMissing(final String context)
             throws MinikaenguruAuthorizationException {
+
+        final String uuid = securityIdentity.getPrincipal().getName();
         final Optional<WettbewerbsdurchfuehrenderEntity> optDurchfuehrender = wettbewerbsdurchfuehrenderDao
-                .findByUserUuid(securityIdentity.getPrincipal().getName());
+                .findByUserUuid(uuid);
 
         if (optDurchfuehrender.isEmpty()) {
-            final String message = context + ": Wettbewerbsdurchführender existiert nicht";
+            final String message = context + ": Wettbewerbsdurchführender " + uuid + " existiert nicht";
             auditEventService.recordAuditEvent(AuditEventType.ACCESS_DENIED, message);
             throw new MinikaenguruAuthorizationException(
                     "Sie haben keine Berechtigung für den Minikänguru-Wettbewerb.");
