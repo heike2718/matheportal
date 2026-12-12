@@ -8,7 +8,7 @@ import { initialSchulteilnahmeState, schulteilnahmeFeature, SchulteilnahmeState 
 import { createSchulteilnahmeTestdaten } from './schulteilnahme.reducer.testdaten';
 
 describe('schulteilnahmeReducer: Grundverhalten und Zurücksetzen', () => {
-    const { teilnahme, person, klassen } = createSchulteilnahmeTestdaten();
+    const { teilnahme, person, klassen, fuchsklasseDetails } = createSchulteilnahmeTestdaten();
 
     describe('sanity checks', () => {
         const unknownAction: Action = { type: 'unknownAction' };
@@ -26,6 +26,7 @@ describe('schulteilnahmeReducer: Grundverhalten und Zurücksetzen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen: [],
                 klassenLoadState: 'not-loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             };
 
@@ -43,7 +44,8 @@ describe('schulteilnahmeReducer: Grundverhalten und Zurücksetzen', () => {
                 anmeldendePersonLoadState: 'loaded',
                 klassen,
                 klassenLoadState: 'loaded',
-                ausgewaehlteKlasse: klassen[0],
+                klasseDetailsLoadState: 'loaded',
+                ausgewaehlteKlasse: fuchsklasseDetails,
             };
 
             const state = schulteilnahmeFeature.reducer(previousState, lehrpersonBerechtigungVerweigert);
@@ -62,7 +64,8 @@ describe('schulteilnahmeReducer: Grundverhalten und Zurücksetzen', () => {
                 anmeldendePersonLoadState: 'loaded',
                 klassen,
                 klassenLoadState: 'loaded',
-                ausgewaehlteKlasse: klassen[0],
+                klasseDetailsLoadState: 'loaded',
+                ausgewaehlteKlasse: fuchsklasseDetails,
             };
 
             const state = schulteilnahmeFeature.reducer(previousState, schuleAusgewaehlt({ schulkuerzel: '7654321S' }));
@@ -79,7 +82,8 @@ describe('schulteilnahmeReducer: Grundverhalten und Zurücksetzen', () => {
                     anmeldendePersonLoadState,
                     klassen,
                     klassenLoadState: 'loaded',
-                    ausgewaehlteKlasse: klassen[0],
+                    klasseDetailsLoadState: 'loaded',
+                    ausgewaehlteKlasse: fuchsklasseDetails,
                 };
 
                 const state = schulteilnahmeFeature.reducer(
@@ -100,7 +104,8 @@ describe('schulteilnahmeReducer: Grundverhalten und Zurücksetzen', () => {
                     anmeldendePersonLoadState: 'not-loaded',
                     klassen,
                     klassenLoadState: 'loaded',
-                    ausgewaehlteKlasse: klassen[0],
+                    klasseDetailsLoadState: 'loaded',
+                    ausgewaehlteKlasse: fuchsklasseDetails,
                 };
 
                 const state = schulteilnahmeFeature.reducer(
@@ -121,7 +126,8 @@ describe('schulteilnahmeReducer: Grundverhalten und Zurücksetzen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
-                ausgewaehlteKlasse: klassen[0],
+                klasseDetailsLoadState: 'loaded',
+                ausgewaehlteKlasse: fuchsklasseDetails,
             };
 
             expect(schulteilnahmeFeature.reducer(previousState, userLoggedOut)).toBe(initialSchulteilnahmeState);

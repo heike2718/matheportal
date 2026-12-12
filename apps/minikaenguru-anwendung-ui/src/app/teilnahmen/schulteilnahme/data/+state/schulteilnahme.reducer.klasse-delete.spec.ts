@@ -3,7 +3,8 @@ import { initialSchulteilnahmeState, schulteilnahmeFeature, SchulteilnahmeState 
 import { createSchulteilnahmeTestdaten } from './schulteilnahme.reducer.testdaten';
 
 describe('schulteilnahmeReducer klassen loeschen', () => {
-    const { teilnahme, klassen, klasseAndereSchule, fehler } = createSchulteilnahmeTestdaten();
+    const { teilnahme, klassen, klasseAndereSchule, fehler, fuchsklasseDetails, tuxklasseDetails } =
+        createSchulteilnahmeTestdaten();
 
     describe('klasse geloescht', () => {
         it('should preserve state when teilnahme undefined', () => {
@@ -13,7 +14,8 @@ describe('schulteilnahmeReducer klassen loeschen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
-                ausgewaehlteKlasse: klassen[1],
+                klasseDetailsLoadState: 'loaded',
+                ausgewaehlteKlasse: tuxklasseDetails,
             };
 
             const state = schulteilnahmeFeature.reducer(
@@ -34,7 +36,8 @@ describe('schulteilnahmeReducer klassen loeschen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
-                ausgewaehlteKlasse: klassen[1],
+                klasseDetailsLoadState: 'loaded',
+                ausgewaehlteKlasse: tuxklasseDetails,
             };
 
             const state = schulteilnahmeFeature.reducer(
@@ -82,12 +85,12 @@ describe('schulteilnahmeReducer klassen loeschen', () => {
                     },
                 ],
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'loaded',
                 ausgewaehlteKlasse: {
                     name: 'Tuxklasse',
                     schulkuerzel: 'S1234567',
                     uuid: '123456',
-                    anzahlKinder: 1,
-                    anzahlLoesungszettel: 0,
+                    kinder: [],
                     version: 0,
                 },
             });
@@ -103,7 +106,8 @@ describe('schulteilnahmeReducer klassen loeschen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
-                ausgewaehlteKlasse: klassen[0],
+                klasseDetailsLoadState: 'loaded',
+                ausgewaehlteKlasse: fuchsklasseDetails,
             };
 
             const state = schulteilnahmeFeature.reducer(
@@ -151,6 +155,7 @@ describe('schulteilnahmeReducer klassen loeschen', () => {
                     },
                 ],
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             });
         });
@@ -162,7 +167,8 @@ describe('schulteilnahmeReducer klassen loeschen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
-                ausgewaehlteKlasse: klassen[1],
+                klasseDetailsLoadState: 'loaded',
+                ausgewaehlteKlasse: tuxklasseDetails,
             };
 
             const state = schulteilnahmeFeature.reducer(
@@ -218,12 +224,12 @@ describe('schulteilnahmeReducer klassen loeschen', () => {
                     },
                 ],
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'loaded',
                 ausgewaehlteKlasse: {
                     name: 'Tuxklasse',
                     schulkuerzel: 'S1234567',
                     uuid: '123456',
-                    anzahlKinder: 1,
-                    anzahlLoesungszettel: 0,
+                    kinder: [],
                     version: 0,
                 },
             });
@@ -266,6 +272,7 @@ describe('schulteilnahmeReducer klassen loeschen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             };
 
@@ -295,6 +302,7 @@ describe('schulteilnahmeReducer klassen loeschen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             };
 
@@ -315,7 +323,8 @@ describe('schulteilnahmeReducer klassen loeschen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
-                ausgewaehlteKlasse: klassen[1],
+                klasseDetailsLoadState: 'loaded',
+                ausgewaehlteKlasse: tuxklasseDetails,
             };
 
             const state = schulteilnahmeFeature.reducer(
@@ -336,7 +345,8 @@ describe('schulteilnahmeReducer klassen loeschen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
-                ausgewaehlteKlasse: klassen[1],
+                klasseDetailsLoadState: 'loaded',
+                ausgewaehlteKlasse: tuxklasseDetails,
             };
 
             const state = schulteilnahmeFeature.reducer(
@@ -372,6 +382,7 @@ describe('schulteilnahmeReducer klassen loeschen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen: [],
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             });
         });
@@ -383,7 +394,8 @@ describe('schulteilnahmeReducer klassen loeschen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
-                ausgewaehlteKlasse: klassen[1],
+                klasseDetailsLoadState: 'loaded',
+                ausgewaehlteKlasse: tuxklasseDetails,
             };
 
             const state = schulteilnahmeFeature.reducer(
@@ -436,12 +448,12 @@ describe('schulteilnahmeReducer klassen loeschen', () => {
                     },
                 ],
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'loaded',
                 ausgewaehlteKlasse: {
                     name: 'Tuxklasse',
                     schulkuerzel: 'S1234567',
                     uuid: '123456',
-                    anzahlKinder: 1,
-                    anzahlLoesungszettel: 0,
+                    kinder: [],
                     version: 0,
                 },
             });
@@ -484,6 +496,7 @@ describe('schulteilnahmeReducer klassen loeschen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             };
 
@@ -513,6 +526,7 @@ describe('schulteilnahmeReducer klassen loeschen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             };
 

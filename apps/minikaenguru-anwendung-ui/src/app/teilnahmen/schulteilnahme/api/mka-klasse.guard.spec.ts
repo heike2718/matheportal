@@ -52,7 +52,7 @@ describe('mkaKlasseGuard', () => {
             klassen: Klasse[];
         }>;
         klassenLaden: ReturnType<typeof vi.fn>;
-        klasseAusRouteErmittelt: ReturnType<typeof vi.fn>;
+        ensureKlasseDetailsGeladen: ReturnType<typeof vi.fn>;
     };
 
     async function resolveGuardResult(result: MaybeAsync<GuardResult>): Promise<GuardResult> {
@@ -77,7 +77,7 @@ describe('mkaKlasseGuard', () => {
         teilnahmeFacadeMock = {
             klassenLoadStateAndKlassen$: klassenLoadStateAndKlassenSubject.asObservable(),
             klassenLaden: vi.fn(),
-            klasseAusRouteErmittelt: vi.fn(),
+            ensureKlasseDetailsGeladen: vi.fn(),
         };
 
         route = {
@@ -110,7 +110,7 @@ describe('mkaKlasseGuard', () => {
         expect(result).toBeInstanceOf(UrlTree);
         expect(router.serializeUrl(result as UrlTree)).toBe('/minikaenguru-anwendung/lehrperson');
         expect(teilnahmeFacadeMock.klassenLaden).not.toHaveBeenCalled();
-        expect(teilnahmeFacadeMock.klasseAusRouteErmittelt).not.toHaveBeenCalled();
+        expect(teilnahmeFacadeMock.ensureKlasseDetailsGeladen).not.toHaveBeenCalled();
     });
 
     it('should navigate to schulteilnahme when klasseId is undefined', async () => {
@@ -123,10 +123,10 @@ describe('mkaKlasseGuard', () => {
             '/minikaenguru-anwendung/lehrperson/schule/S1234567/teilnahme'
         );
         expect(teilnahmeFacadeMock.klassenLaden).not.toHaveBeenCalled();
-        expect(teilnahmeFacadeMock.klasseAusRouteErmittelt).not.toHaveBeenCalled();
+        expect(teilnahmeFacadeMock.ensureKlasseDetailsGeladen).not.toHaveBeenCalled();
     });
 
-    it('should dispatch klassenLaden and allow access and call klasseAusRouteErmittelt when klassenLoadState becomes loaded klasse is found', async () => {
+    it('should dispatch klassenLaden and allow access and call ensureKlasseDetailsGeladen when klassenLoadState becomes loaded klasse is found', async () => {
         setup('not-loaded', [], schulkuerzel, klasseId);
 
         const resultPromise = TestBed.runInInjectionContext(() => resolveGuardResult(mkaKlasseGuard()(route, state)));
@@ -140,8 +140,8 @@ describe('mkaKlasseGuard', () => {
 
         expect(result).toBe(true);
 
-        expect(teilnahmeFacadeMock.klasseAusRouteErmittelt).toHaveBeenCalledOnce();
-        expect(teilnahmeFacadeMock.klasseAusRouteErmittelt).toHaveBeenCalledWith({
+        expect(teilnahmeFacadeMock.ensureKlasseDetailsGeladen).toHaveBeenCalledOnce();
+        expect(teilnahmeFacadeMock.ensureKlasseDetailsGeladen).toHaveBeenCalledWith({
             name: 'Fuchsklasse',
             schulkuerzel: 'S1234567',
             uuid: 'abcdef',
@@ -168,7 +168,7 @@ describe('mkaKlasseGuard', () => {
         expect(router.serializeUrl(result as UrlTree)).toBe(
             '/minikaenguru-anwendung/lehrperson/schule/S1234567/teilnahme'
         );
-        expect(teilnahmeFacadeMock.klasseAusRouteErmittelt).not.toHaveBeenCalled();
+        expect(teilnahmeFacadeMock.ensureKlasseDetailsGeladen).not.toHaveBeenCalled();
     });
 
     it('should wait while klassenLoadState is not-loaded and then navigate to ladefehler', () => {
@@ -222,7 +222,7 @@ describe('mkaKlasseGuard', () => {
 
             expect(onError).not.toHaveBeenCalled();
             expect(onComplete).toHaveBeenCalledOnce();
-            expect(teilnahmeFacadeMock.klasseAusRouteErmittelt).not.toHaveBeenCalled();
+            expect(teilnahmeFacadeMock.ensureKlasseDetailsGeladen).not.toHaveBeenCalled();
         } finally {
             subscription.unsubscribe();
         }
@@ -249,7 +249,7 @@ describe('mkaKlasseGuard', () => {
             expect(router.serializeUrl(result as UrlTree)).toBe(
                 '/minikaenguru-anwendung/lehrperson/schule/S1234567/teilnahme'
             );
-            expect(teilnahmeFacadeMock.klasseAusRouteErmittelt).not.toHaveBeenCalled();
+            expect(teilnahmeFacadeMock.ensureKlasseDetailsGeladen).not.toHaveBeenCalled();
         }
     );
 
@@ -281,8 +281,8 @@ describe('mkaKlasseGuard', () => {
 
         expect(result).toBe(true);
 
-        expect(teilnahmeFacadeMock.klasseAusRouteErmittelt).toHaveBeenCalledOnce();
-        expect(teilnahmeFacadeMock.klasseAusRouteErmittelt).toHaveBeenCalledWith({
+        expect(teilnahmeFacadeMock.ensureKlasseDetailsGeladen).toHaveBeenCalledOnce();
+        expect(teilnahmeFacadeMock.ensureKlasseDetailsGeladen).toHaveBeenCalledWith({
             name: 'Fuchsklasse',
             schulkuerzel: 'S1234567',
             uuid: 'abcdef',
@@ -308,7 +308,7 @@ describe('mkaKlasseGuard', () => {
             '/minikaenguru-anwendung/lehrperson/schule/S1234567/teilnahme'
         );
 
-        expect(teilnahmeFacadeMock.klasseAusRouteErmittelt).not.toHaveBeenCalledOnce();
+        expect(teilnahmeFacadeMock.ensureKlasseDetailsGeladen).not.toHaveBeenCalledOnce();
     });
 
     it.each(['S1234567', '7654321S'])(
@@ -327,7 +327,7 @@ describe('mkaKlasseGuard', () => {
 
             expect(teilnahmeFacadeMock.klassenLaden).toHaveBeenCalledOnce();
             expect(teilnahmeFacadeMock.klassenLaden).toHaveBeenCalledWith(theSchulkuerzel);
-            expect(teilnahmeFacadeMock.klasseAusRouteErmittelt).not.toHaveBeenCalledOnce();
+            expect(teilnahmeFacadeMock.ensureKlasseDetailsGeladen).not.toHaveBeenCalledOnce();
         }
     );
 });

@@ -95,18 +95,6 @@ public class KindEntity {
     @EqualsAndHashCode.Exclude
     private String klasseId;
 
-    @Column(name = "kuerzel_land", nullable = true, length = 5)
-    @EqualsAndHashCode.Exclude
-    private String kuerzelLand;
-
-    @Column(name = "klassenstufe_pruefen", nullable = false)
-    @EqualsAndHashCode.Exclude
-    private boolean klassenstufePruefen;
-
-    @Column(name = "dublette_pruefen", nullable = false)
-    @EqualsAndHashCode.Exclude
-    private boolean dublettePruefen;
-
     @Column(name = "importiert", nullable = false)
     @EqualsAndHashCode.Exclude
     private boolean importiert;

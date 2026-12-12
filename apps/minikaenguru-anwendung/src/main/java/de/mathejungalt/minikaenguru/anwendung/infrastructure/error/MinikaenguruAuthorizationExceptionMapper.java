@@ -21,7 +21,7 @@ public class MinikaenguruAuthorizationExceptionMapper implements ExceptionMapper
     @Override
     public Response toResponse(final MinikaenguruAuthorizationException exception) {
 
-        log.error(exception.getMessage(), exception);
+        log.error(exception.getMessage());
 
         return Response.status(Status.FORBIDDEN).build();
     }

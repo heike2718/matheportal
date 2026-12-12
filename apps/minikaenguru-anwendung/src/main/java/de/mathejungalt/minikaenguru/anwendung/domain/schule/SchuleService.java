@@ -9,6 +9,7 @@ import java.util.UUID;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.persistence.OptimisticLockException;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.core.Response.Status;
 
@@ -25,10 +26,12 @@ import de.mathejungalt.minikaenguru.anwendung.domain.exception.MinikaenguruConfl
 import de.mathejungalt.minikaenguru.anwendung.domain.exception.MinikaenguruRuntimeException;
 import de.mathejungalt.minikaenguru.anwendung.domain.exception.ResourceNotFoundException;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.Klasse;
+import de.mathejungalt.minikaenguru.anwendung.domain.generated.KlasseDetails;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.KlasseRequest;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.Person;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.Schule;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.SchuleWettbewerbskontext;
+import de.mathejungalt.minikaenguru.anwendung.domain.generated.Schulkind;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.Schulkollegium;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.TeilnahmeReferenz;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.Wettbewerb;
@@ -77,6 +80,9 @@ public final class SchuleService {
 
     @Inject
     TeilnahmenService teilnahmenService;
+
+    @Inject
+    KlasseService klasseService;
 
     @Inject
     Loeschservice loeschservice;
@@ -287,7 +293,7 @@ public final class SchuleService {
      * @return Klasse
      */
     @KuerzelZugriff("schule: klasse laden")
-    public Klasse loadKlasse(@AuthorizationKey final String schuleId, final String klasseId) {
+    public KlasseDetails loadKlasse(@AuthorizationKey final String schuleId, final String klasseId) {
 
         final KlasseEntity entity = klasseDao.findKlasseByPrimaryKey(klasseId);
 
@@ -295,7 +301,14 @@ public final class SchuleService {
             throw new ResourceNotFoundException("Diese Klasse gibt es nicht");
         }
 
-        return this.mapFromDb(entity);
+        List<Schulkind> kinder = klasseService.loadKinder(schuleId, klasseId);
+
+        return new KlasseDetails()
+                .kinder(kinder)
+                .name(entity.getName())
+                .schulkuerzel(schuleId)
+                .uuid(klasseId)
+                .version(entity.getVersion());
     }
 
     /**
@@ -316,7 +329,7 @@ public final class SchuleService {
             throw new ResourceNotFoundException("Diese Klasse gibt es nicht");
         }
 
-        if (entity.getVersion() > klasseRequest.getVersion()) {
+        if (entity.getVersion() != klasseRequest.getVersion()) {
             throw new MinikaenguruConflictException("Die Klasse wurde in der Zwischenzeit geändert.");
         }
 
@@ -329,6 +342,8 @@ public final class SchuleService {
 
             return this.mapFromDb(geaenderteKlasse);
 
+        } catch (OptimisticLockException e) {
+            throw new MinikaenguruConflictException("Die Klasse wurde in der Zwischenzeit geändert.");
         } catch (RuntimeException e) {
             if (this.isConstraintViolationExceptionWithUKName(e, KlasseEntity.UK_NAME_KLASSEN)) {
                 throw new MinikaenguruConflictException("In dieser Schule gibt es bereits eine Klasse gleichen Namens.",

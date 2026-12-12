@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Klasse, Schulteilnahme, Person } from '../../model/schulteilnahme.model';
+import { Klasse, Schulteilnahme, Person, Schulkind, KlasseDetails } from '../../model/schulteilnahme.model';
 import { Schule } from '../../../../core/model/schulkatalog.model';
 
 export function createSchulteilnahmeTestdaten() {
@@ -95,6 +95,59 @@ export function createSchulteilnahmeTestdaten() {
         version: 0,
     };
 
+    const kinderFuchsklasse: Schulkind[] = [
+        {
+            uuid: 'KIND-1',
+            teilnahmekuerzel: klassen[0].schulkuerzel,
+            klasseId: klassen[0].uuid,
+            klassenstufe: 'EINS',
+            sprache: 'DE',
+            vorname: 'Arthur',
+            nachname: 'Engel',
+            potenzielleDublette: false,
+            version: 0,
+        },
+        {
+            uuid: 'KIND-2',
+            teilnahmekuerzel: klassen[0].schulkuerzel,
+            klasseId: klassen[0].uuid,
+            klassenstufe: 'EINS',
+            sprache: 'DE',
+            vorname: 'Amelie',
+            nachname: 'Emaille',
+            potenzielleDublette: false,
+            wettbewerbsergebnis: {
+                punkte: '28,75',
+                kaengurusprung: 4,
+            },
+            version: 0,
+        },
+    ];
+
+    const fuchsklasseDetails: KlasseDetails = {
+        name: 'Fuchsklasse',
+        schulkuerzel: 'S1234567',
+        uuid: 'abcdef',
+        kinder: kinderFuchsklasse,
+        version: 0,
+    };
+
+    const tuxklasseDetails: KlasseDetails = {
+        name: 'Tuxklasse',
+        schulkuerzel: 'S1234567',
+        uuid: '123456',
+        kinder: [],
+        version: 0,
+    };
+
+    const klasseDetailsAndereSchule: KlasseDetails = {
+        name: 'Lindenklasse',
+        schulkuerzel: '7654321S',
+        uuid: 'ffffff',
+        kinder: [],
+        version: 0,
+    };
+
     const fehler = {
         http400: new HttpErrorResponse({
             status: 400,
@@ -144,6 +197,9 @@ export function createSchulteilnahmeTestdaten() {
         neueKlasse,
         geaenderteKlasse,
         klasseAndereSchule,
+        fuchsklasseDetails,
+        tuxklasseDetails,
+        klasseDetailsAndereSchule,
         fehler,
     };
 }

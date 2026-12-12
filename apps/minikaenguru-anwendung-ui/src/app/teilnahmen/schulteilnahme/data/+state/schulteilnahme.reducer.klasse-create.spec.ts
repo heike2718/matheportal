@@ -14,6 +14,7 @@ describe('schulteilnahmeReducer klasse anlegen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             };
 
@@ -35,6 +36,7 @@ describe('schulteilnahmeReducer klasse anlegen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             };
 
@@ -96,6 +98,7 @@ describe('schulteilnahmeReducer klasse anlegen', () => {
                     },
                 ],
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             });
         });
@@ -107,6 +110,7 @@ describe('schulteilnahmeReducer klasse anlegen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             };
 
@@ -160,6 +164,7 @@ describe('schulteilnahmeReducer klasse anlegen', () => {
                     },
                 ],
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             });
         });
@@ -201,6 +206,7 @@ describe('schulteilnahmeReducer klasse anlegen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             };
 
@@ -230,6 +236,7 @@ describe('schulteilnahmeReducer klasse anlegen', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             };
 

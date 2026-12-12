@@ -845,7 +845,7 @@ paths:
                             schema:
                                 type: array
                                 items:
-                                    $ref: '#/components/schemas/Klasse'
+                                    $ref: '#/components/schemas/KlasseDetails'
                 '400':
                     description: Bad Request
                     content:
@@ -997,6 +997,278 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ErrorResponse'
+    /api/schulen/{schuleId}/klassen/{klasseId}/kinder:
+        get:
+            tags:
+                - Klasse
+            summary: Kinder einer Klasse
+            description: läd die Kinder der durch die klasseId definierte Klasse
+            operationId: getKinder
+            security:
+                - mpSession: []
+            parameters:
+                - in: path
+                  name: schuleId
+                  schema:
+                      type: string
+                      pattern: '^[A-Z0-9]*$'
+                      maxLength: 8
+                  required: true
+                  description: kuerzel der Schule
+                - in: path
+                  name: klasseId
+                  schema:
+                      type: string
+                      pattern: '^[0-9(a-f|A-F)]{8}-[0-9(a-f|A-F)]{4}-4[0-9(a-f|A-F)]{3}-[89ab][0-9(a-f|A-F)]{3}-[0-9(a-f|A-F)]{12}$'
+                      maxLength: 36
+                  required: true
+                  description: uuid der Klasse
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    $ref: '#/components/schemas/Schulkind'
+                '400':
+                    description: Bad Request
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ErrorResponse'
+                '401':
+                    description: keine Session oder Session abgelaufen
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ErrorResponse'
+                '403':
+                    description: angemeldeter User darf die Schule und ihre abhängigen Entitäten nicht sehen.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ErrorResponse'
+                '404':
+                    description: Klasse gibt es nicht
+                '500':
+                    description: Serverfehler
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ErrorResponse'
+        post:
+            tags:
+                - Klasse
+            summary: eine neues Schulkind anlegen
+            description: zur gegebenen Klasse wird eine neues Kind angelegt
+            operationId: kindAnlegen
+            security:
+                - mpSession: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/KindRequest'
+            parameters:
+                - in: path
+                  name: schuleId
+                  schema:
+                      type: string
+                      pattern: '^[A-Z0-9]*$'
+                      maxLength: 8
+                  required: true
+                  description: kuerzel der Schule
+                - in: path
+                  name: klasseId
+                  schema:
+                      type: string
+                      pattern: '^[0-9(a-f|A-F)]{8}-[0-9(a-f|A-F)]{4}-4[0-9(a-f|A-F)]{3}-[89ab][0-9(a-f|A-F)]{3}-[0-9(a-f|A-F)]{12}$'
+                      maxLength: 36
+                  required: true
+                  description: uuid der Klasse
+            responses:
+                '201':
+                    description: created
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    $ref: '#/components/schemas/Schulkind'
+                '400':
+                    description: Bad Request
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ErrorResponse'
+                '401':
+                    description: keine Session oder Session abgelaufen
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ErrorResponse'
+                '403':
+                    description: angemeldeter User darf die Schule und ihre abhängigen Entitäten nicht sehen.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ErrorResponse'
+                '500':
+                    description: Serverfehler
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ErrorResponse'
+
+    /api/schulen/{schuleId}/klassen/{klasseId}/kinder/{kindId}:
+        put:
+            tags:
+                - Klasse
+            summary: ein Schulkind ändern
+            description: das Kind wird geändert
+            operationId: kindAendern
+            security:
+                - mpSession: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/KindRequest'
+            parameters:
+                - in: path
+                  name: schuleId
+                  schema:
+                      type: string
+                      pattern: '^[A-Z0-9]*$'
+                      maxLength: 8
+                  required: true
+                  description: kuerzel der Schule
+                - in: path
+                  name: klasseId
+                  schema:
+                      type: string
+                      pattern: '^[0-9(a-f|A-F)]{8}-[0-9(a-f|A-F)]{4}-4[0-9(a-f|A-F)]{3}-[89ab][0-9(a-f|A-F)]{3}-[0-9(a-f|A-F)]{12}$'
+                      maxLength: 36
+                  required: true
+                  description: uuid der Klasse
+                - in: path
+                  name: kindId
+                  schema:
+                      type: string
+                      pattern: '^[0-9(a-f|A-F)]{8}-[0-9(a-f|A-F)]{4}-4[0-9(a-f|A-F)]{3}-[89ab][0-9(a-f|A-F)]{3}-[0-9(a-f|A-F)]{12}$'
+                      maxLength: 36
+                  required: true
+                  description: uuid des Kindes
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    $ref: '#/components/schemas/Schulkind'
+                '400':
+                    description: Bad Request
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ErrorResponse'
+                '401':
+                    description: keine Session oder Session abgelaufen
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ErrorResponse'
+                '403':
+                    description: angemeldeter User darf die Schule und ihre abhängigen Entitäten nicht sehen.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ErrorResponse'
+                '409':
+                    description: conflict - das Kind wurde durch jemand anderen in der Zwischenzeit geändert.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ErrorResponse'
+
+                '500':
+                    description: Serverfehler
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ErrorResponse'
+        delete:
+            tags:
+                - Klasse
+            summary: ein Schulkind löschen
+            description: das Kind wird gelöscht
+            operationId: kindLoeschen
+            security:
+                - mpSession: []
+            parameters:
+                - in: path
+                  name: schuleId
+                  schema:
+                      type: string
+                      pattern: '^[A-Z0-9]*$'
+                      maxLength: 8
+                  required: true
+                  description: kuerzel der Schule
+                - in: path
+                  name: klasseId
+                  schema:
+                      type: string
+                      pattern: '^[0-9(a-f|A-F)]{8}-[0-9(a-f|A-F)]{4}-4[0-9(a-f|A-F)]{3}-[89ab][0-9(a-f|A-F)]{3}-[0-9(a-f|A-F)]{12}$'
+                      maxLength: 36
+                  required: true
+                  description: uuid der Klasse
+                - in: path
+                  name: kindId
+                  schema:
+                      type: string
+                      pattern: '^[0-9(a-f|A-F)]{8}-[0-9(a-f|A-F)]{4}-4[0-9(a-f|A-F)]{3}-[89ab][0-9(a-f|A-F)]{3}-[0-9(a-f|A-F)]{12}$'
+                      maxLength: 36
+                  required: true
+                  description: uuid des Kindes
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    $ref: '#/components/schemas/Schulkind'
+                '400':
+                    description: Bad Request
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ErrorResponse'
+                '401':
+                    description: keine Session oder Session abgelaufen
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ErrorResponse'
+                '403':
+                    description: angemeldeter User darf die Schule und ihre abhängigen Entitäten nicht sehen.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ErrorResponse'
+                '500':
+                    description: Serverfehler
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ErrorResponse'
 components:
     securitySchemes:
         mpSession:
@@ -1057,6 +1329,37 @@ components:
                     type: integer
                 version:
                     type: integer
+        KlasseDetails:
+            type: object
+            required:
+                - uuid
+                - schulkuerzel
+                - name
+                - kinder
+                - anzahlKinder
+                - anzahlLoesungszettel
+                - version
+            properties:
+                uuid:
+                    type: string
+                    pattern: '^[0-9(a-f|A-F)]{8}-[0-9(a-f|A-F)]{4}-4[0-9(a-f|A-F)]{3}-[89ab][0-9(a-f|A-F)]{3}-[0-9(a-f|A-F)]{12}$'
+                    maxLength: 36
+                    description: global eindeutige ID der Klasse.
+                schulkuerzel:
+                    type: string
+                    pattern: '^[A-Z0-9]*$'
+                    maxLength: 8
+                    description: Kürzel der Schule, zu der die Klasse gehört.
+                name:
+                    type: string
+                    pattern: '^[\p{sc=Latin}\p{M}\p{N}\p{P}\p{S}\p{Zs}]*$'
+                    maxLength: 55
+                kinder:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Schulkind'
+                version:
+                    type: integer
         Klassenstufe:
             type: string
             enum:
@@ -1078,6 +1381,34 @@ components:
                     type: string
                     pattern: '^[\p{sc=Latin}\p{M}\p{N}\p{P}\p{S}\p{Zs}]*$'
                     maxLength: 55
+                version:
+                    type: integer
+        KindRequest:
+            type: object
+            required:
+                - vorname
+                - klassenstufe
+                - sprache
+                - version
+            properties:
+                vorname:
+                    type: string
+                    pattern: '^[\p{sc=Latin}\p{M}\p{N}\p{P}\p{S}\p{Zs}]*$'
+                    maxLength: 55
+                nachname:
+                    type: string
+                    pattern: '^[\p{sc=Latin}\p{M}\p{N}\p{P}\p{S}\p{Zs}]*$'
+                    maxLength: 55
+                zusatz:
+                    type: string
+                    pattern: '^[\p{sc=Latin}\p{M}\p{N}\p{P}\p{S}\p{Zs}]*$'
+                    maxLength: 55
+                klassenstufe:
+                    type: object
+                    $ref: '#/components/schemas/Klassenstufe'
+                sprache:
+                    type: object
+                    $ref: '#/components/schemas/Sprache'
                 version:
                     type: integer
         Land:
@@ -1160,6 +1491,8 @@ components:
                     pattern: '^[A-Z0-9]*$'
                     maxLength: 10
                     description: 'das privatkuerzel des Wettbewerbsdurchfuehrenden'
+                land:
+                    $ref: '#/components/schemas/Land'
                 angemeldetAm:
                     type: string
                     description: 'Datum und Uhrzeit der Anmeldung'
@@ -1258,15 +1591,58 @@ components:
                     type: string
                     pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'
                     maxLength: 255
-        Sprache:
-            type: string
-            enum:
-                - DE
-                - EN
-            description: die Wettbewerbssprache (deutsch oder englisch)
-            example:
-                - DE
-                - EN
+        Schulkind:
+            type: object
+            required:
+                - uuid
+                - teilnahmekuerzel
+                - klassenstufe
+                - sprache
+                - vorname
+                - klasseId
+                - potenzielleDublette
+                - version
+            properties:
+                uuid:
+                    type: string
+                    pattern: '^[0-9(a-f|A-F)]{8}-[0-9(a-f|A-F)]{4}-4[0-9(a-f|A-F)]{3}-[89ab][0-9(a-f|A-F)]{3}-[0-9(a-f|A-F)]{12}$'
+                    maxLength: 36
+                    description: global eindeutige ID der Klasse.
+                teilnahmekuerzel:
+                    type: string
+                    pattern: '^[A-Z0-9]*$'
+                    maxLength: 8
+                    description: Kürzel der Teilnahme (Schule oder privat).
+                vorname:
+                    type: string
+                    pattern: '^[\p{sc=Latin}\p{M}\p{N}\p{P}\p{S}\p{Zs}]*$'
+                    maxLength: 55
+                nachname:
+                    type: string
+                    pattern: '^[\p{sc=Latin}\p{M}\p{N}\p{P}\p{S}\p{Zs}]*$'
+                    maxLength: 55
+                zusatz:
+                    type: string
+                    pattern: '^[\p{sc=Latin}\p{M}\p{N}\p{P}\p{S}\p{Zs}]*$'
+                    maxLength: 55
+                klassenstufe:
+                    type: object
+                    $ref: '#/components/schemas/Klassenstufe'
+                sprache:
+                    type: object
+                    $ref: '#/components/schemas/Sprache'
+                klasseId:
+                    type: string
+                    pattern: '^[0-9(a-f|A-F)]{8}-[0-9(a-f|A-F)]{4}-4[0-9(a-f|A-F)]{3}-[89ab][0-9(a-f|A-F)]{3}-[0-9(a-f|A-F)]{12}$'
+                    maxLength: 36
+                    description: global eindeutige ID der Klasse.
+                wettbewerbsergebnis:
+                    type: object
+                    $ref: '#/components/schemas/Wettbewerbsergebnis'
+                potenzielleDublette:
+                    type: boolean
+                version:
+                    type: integer
         Schulkollegium:
             type: object
             required:
@@ -1315,6 +1691,15 @@ components:
                 anzahlLoesungszettel:
                     type: integer
                     description: 'Anzahl der bereits erfassten Lösungszettel (nur für Auswertungsart ONLINE relevant)'
+        Sprache:
+            type: string
+            enum:
+                - DE
+                - EN
+            description: die Wettbewerbssprache (deutsch oder englisch)
+            example:
+                - DE
+                - EN
         TeilnahmeReferenz:
             type: object
             required:
@@ -1424,6 +1809,17 @@ components:
             example:
                 - SCHULE
                 - PRIVAT
+        Wettbewerbsergebnis:
+            type: object
+            required:
+                - punkte
+                - kaengurusprung
+            description: Wettbewerbsergebnis für ein Kind
+            properties:
+                punkte:
+                    type: string
+                kaengurusprung:
+                    type: integer
         Wettbewerbsstatus:
             type: string
             enum:

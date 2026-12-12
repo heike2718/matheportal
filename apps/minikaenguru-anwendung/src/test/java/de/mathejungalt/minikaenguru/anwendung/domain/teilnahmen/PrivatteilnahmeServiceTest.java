@@ -61,8 +61,6 @@ public class PrivatteilnahmeServiceTest {
 
     private static final String KUERZEL = "P123456789";
 
-    private final TeilnahmeEntity teilnahmeEntity = TeilnahmeEntity.builder().build();
-
     // Wanduhr zeigt die Stunde des Instant an mit ZoneId Z, also UTC (Greenwitch)
     // damit man mental nicht rechnen muss, gehen wir auf UTC
     // In PROD sagt die Systemzeit UTC, die env-Variable für die Zeitzone verschiebt

@@ -3,7 +3,7 @@ import { SchulteilnahmeActions } from './schulteilnahme.actions';
 import { createSchulteilnahmeTestdaten } from './schulteilnahme.reducer.testdaten';
 
 describe('schulteilnahmeReducer: Teilnahme', () => {
-    const { teilnahme, klassen, fehler } = createSchulteilnahmeTestdaten();
+    const { teilnahme, klassen, fuchsklasseDetails, fehler } = createSchulteilnahmeTestdaten();
 
     describe('schulteilnahmeLaden', () => {
         it.each(['not-loaded', 'forbidden', 'unauthorized'] as const)(
@@ -15,6 +15,7 @@ describe('schulteilnahmeReducer: Teilnahme', () => {
                     anmeldendePersonLoadState: 'not-loaded',
                     klassen: [],
                     klassenLoadState: 'not-loaded',
+                    klasseDetailsLoadState: 'not-loaded',
                     ausgewaehlteKlasse: undefined,
                 };
 
@@ -34,6 +35,7 @@ describe('schulteilnahmeReducer: Teilnahme', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             };
 
@@ -52,7 +54,8 @@ describe('schulteilnahmeReducer: Teilnahme', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen,
                 klassenLoadState: 'loaded',
-                ausgewaehlteKlasse: undefined,
+                klasseDetailsLoadState: 'loaded',
+                ausgewaehlteKlasse: fuchsklasseDetails,
             };
 
             const state = schulteilnahmeFeature.reducer(
@@ -72,7 +75,8 @@ describe('schulteilnahmeReducer: Teilnahme', () => {
                     anmeldendePersonLoadState: 'not-loaded',
                     klassen,
                     klassenLoadState: 'loaded',
-                    ausgewaehlteKlasse: undefined,
+                    klasseDetailsLoadState: 'loaded',
+                    ausgewaehlteKlasse: fuchsklasseDetails,
                 };
 
                 const state = schulteilnahmeFeature.reducer(
@@ -120,6 +124,7 @@ describe('schulteilnahmeReducer: Teilnahme', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen: [],
                 klassenLoadState: 'not-loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             });
         });
@@ -133,7 +138,7 @@ describe('schulteilnahmeReducer: Teilnahme', () => {
             { name: 'HTTP 500', error: fehler.http500, expectedLoadState: 'technical-error' },
             { name: 'unexpected error', error: fehler.unexpected, expectedLoadState: 'technical-error' },
         ] as const)(
-            'should reset participation data and set teilnahmeLoadState to $expectedLoadState for $name',
+            'should reset teilnahme and set teilnahmeLoadState to $expectedLoadState for $name',
             ({ error, expectedLoadState }) => {
                 const previousState: SchulteilnahmeState = {
                     teilnahme: undefined,
@@ -141,7 +146,8 @@ describe('schulteilnahmeReducer: Teilnahme', () => {
                     anmeldendePersonLoadState: 'not-loaded',
                     klassen,
                     klassenLoadState: 'loaded',
-                    ausgewaehlteKlasse: undefined,
+                    klasseDetailsLoadState: 'loaded',
+                    ausgewaehlteKlasse: fuchsklasseDetails,
                 };
 
                 const state = schulteilnahmeFeature.reducer(
@@ -155,6 +161,7 @@ describe('schulteilnahmeReducer: Teilnahme', () => {
                     anmeldendePersonLoadState: 'not-loaded',
                     klassen: [],
                     klassenLoadState: 'not-loaded',
+                    klasseDetailsLoadState: 'not-loaded',
                     ausgewaehlteKlasse: undefined,
                 });
             }
@@ -196,6 +203,7 @@ describe('schulteilnahmeReducer: Teilnahme', () => {
                 anmeldendePersonLoadState: 'not-loaded',
                 klassen: [],
                 klassenLoadState: 'not-loaded',
+                klasseDetailsLoadState: 'not-loaded',
                 ausgewaehlteKlasse: undefined,
             });
         });

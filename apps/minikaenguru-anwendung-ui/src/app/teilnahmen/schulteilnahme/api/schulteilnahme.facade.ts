@@ -14,7 +14,6 @@ import {
 } from '../data/+state/schulteilnahme.selectors';
 import { SchulteilnahmeActions } from '../data/+state/schulteilnahme.actions';
 import { Klasse } from '../model/schulteilnahme.model';
-import { Schule } from '../../../core/model/schulkatalog.model';
 
 @Injectable()
 export class SchulteilnahmeFacade {
@@ -52,12 +51,12 @@ export class SchulteilnahmeFacade {
         this.#store.dispatch(SchulteilnahmeActions.klassenNeuLaden({ schulkuerzel }));
     }
 
-    public klasseAusRouteErmittelt(klasse: Klasse) {
-        this.#store.dispatch(SchulteilnahmeActions.klasseAusRouteErmittelt({ klasse }));
-    }
-
     public klasseAusgewaehlt(klasse: Klasse): void {
         this.#store.dispatch(SchulteilnahmeActions.klasseAusgewaehlt({ klasse }));
+    }
+
+    public ensureKlasseDetailsGeladen(klasse: Klasse) {
+        this.#store.dispatch(SchulteilnahmeActions.klasseDetailsLaden({ klasse }));
     }
 
     public klasseAnlegenRequested(schulkuerzel: string | undefined): void {
