@@ -14,7 +14,6 @@ import jakarta.inject.Inject;
 import io.quarkus.security.identity.SecurityIdentity;
 
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.KindRequest;
-import de.mathejungalt.minikaenguru.anwendung.domain.generated.Klasse;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.Schulkind;
 import de.mathejungalt.minikaenguru.anwendung.domain.generated.Wettbewerbsergebnis;
 import de.mathejungalt.minikaenguru.anwendung.domain.utils.MappingUtils;
@@ -56,10 +55,7 @@ public class KlasseService {
      */
     @KuerzelZugriff("klasse: kinder laden")
     public List<Schulkind> loadKinder(@AuthorizationKey final String schulkuerzel, final String klasseId) {
-
-        List<KindEntity> kindEntities = kindDao.findKinderByKlasseId(klasseId);
-
-        return this.mapFromDb(kindEntities);
+        return this.mapFromDb(kindDao.findKinderByKlasseId(klasseId));
     }
 
     /**
@@ -103,7 +99,7 @@ public class KlasseService {
         final List<Schulkind> result = new ArrayList<>();
         final Map<KindKey, List<Schulkind>> groupedKinder = new HashMap<>();
 
-        for (KindEntity entity : kindEntities) {
+        for (final KindEntity entity : kindEntities) {
 
             final Schulkind schulkind = new Schulkind()
                     .klasseId(entity.getKlasseId())
@@ -128,8 +124,7 @@ public class KlasseService {
         }
 
         result.forEach(kind -> {
-            List<Schulkind> kinder = groupedKinder.get(getKindKey(kind));
-            kind.setPotenzielleDublette(kinder.size() > 0);
+            kind.setPotenzielleDublette(!groupedKinder.get(getKindKey(kind)).isEmpty());
         });
 
         return result;
@@ -152,7 +147,7 @@ public class KlasseService {
             return null;
         }
 
-        LoesungszettelEntity entity = loesungszettelDao.findByPrimaryKey(loesungszettelId);
+        final LoesungszettelEntity entity = loesungszettelDao.findByPrimaryKey(loesungszettelId);
 
         if (entity == null) {
             return null;

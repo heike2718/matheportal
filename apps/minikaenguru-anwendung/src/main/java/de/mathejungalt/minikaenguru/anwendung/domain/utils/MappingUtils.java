@@ -39,7 +39,7 @@ public final class MappingUtils {
      * @param source String darf null sein
      * @return String oder null
      */
-    public static String normalizeToLowerCaseNullSafe(String source) {
+    public static String normalizeToLowerCaseNullSafe(final String source) {
         if (source == null) {
             return null;
         }

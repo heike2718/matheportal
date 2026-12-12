@@ -301,7 +301,7 @@ public final class SchuleService {
             throw new ResourceNotFoundException("Diese Klasse gibt es nicht");
         }
 
-        List<Schulkind> kinder = klasseService.loadKinder(schuleId, klasseId);
+        final List<Schulkind> kinder = klasseService.loadKinder(schuleId, klasseId);
 
         return new KlasseDetails()
                 .kinder(kinder)
@@ -343,7 +343,8 @@ public final class SchuleService {
             return this.mapFromDb(geaenderteKlasse);
 
         } catch (OptimisticLockException e) {
-            throw new MinikaenguruConflictException("Die Klasse wurde in der Zwischenzeit geändert.");
+            throw new MinikaenguruConflictException("Die Klasse wurde in der Zwischenzeit geändert."); // NOPMD - wird
+                                                                                                       // nicht geloggt
         } catch (RuntimeException e) {
             if (this.isConstraintViolationExceptionWithUKName(e, KlasseEntity.UK_NAME_KLASSEN)) {
                 throw new MinikaenguruConflictException("In dieser Schule gibt es bereits eine Klasse gleichen Namens.",
